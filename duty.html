@@ -19,7 +19,7 @@
     <label for="who">お名前を選んでください</label>
     <select id="who" disabled><option value="">読み込み中…</option></select>
   </div>
-  <p class="help">当番に入れる日の「入る」を押してください。兄弟でA・NEXT両方の家庭は、その日に入るチームを1つ選んでください。もう一度押すと取り消せます。最後に「保存する」を押すと完了です。</p>
+  <p class="help">来月分の当番希望です。当番に入れる日の「入る」を押してください。兄弟でA・NEXT両方の家庭は、その日に入るチームを1つ選んでください。もう一度押すと取り消せます。最後に「保存する」を押すと完了です。</p>
   <div id="list"><div class="msg">読み込み中…</div></div>
   <p class="st" id="st"></p>
 </main>
@@ -31,7 +31,7 @@
 <script src="common.js"></script>
 <script>
 nav('duty');
-var NDAYS = 31, CACHE_KEY = 'kokunishi_duty_cache';
+var NDAYS = 31, CACHE_KEY = 'kokunishi_duty_cache_next'; // 来月分用（今月分の頃のキャッシュと混ざらないよう別キー）
 var DATA = null, VALS = null, NAME = '', dirty = false, fresh = false, saving = false, reqId = 0;
 try { NAME = localStorage.getItem('kokunishi_duty') || ''; } catch (e) {}
 
@@ -45,7 +45,7 @@ function fillNames(names) {
     names.map(function (n) { return '<option' + (n === NAME ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
   $('who').disabled = false;
 }
-function setSub() { $('sub').textContent = DATA.title + '　' + DATA.days.length + '日分'; }
+function setSub() { $('sub').textContent = DATA.title + '分の当番希望（来月）　' + DATA.days.length + '日分'; }
 function msg(t) { $('list').innerHTML = '<div class="msg">' + t + '</div>'; }
 function keepCache() {
   if (!DATA) return;
@@ -64,7 +64,7 @@ if (C && C.days && C.names) {
 // ② 最新を取得
 function load(n) {
   var my = ++reqId; fresh = false;
-  return api({ what: 'duty', name: n || '' }).then(function (d) {
+  return api({ what: 'duty', which: 1, name: n || '' }).then(function (d) {
     if (my !== reqId) return;
     DATA = d; fillNames(d.names); setSub();
     if (n && d.me) { VALS = normVals(d.me); dirty = false; fresh = true; render(); }
@@ -99,7 +99,7 @@ function chip(i, val, text, cls) {
 }
 function render() {
   if (!DATA || !VALS) return;
-  if (!DATA.days.length) { msg('今月の対象日はまだありません'); summary(); return; }
+  if (!DATA.days.length) { msg('来月の対象日はまだありません'); summary(); return; }
   $('list').innerHTML = DATA.days.map(function (d) {
     var we = (d.w === '土' || d.w === '日' || d.hol) ? ' we' : '';
     return '<div class="day' + we + '"><div class="dh"><span>' + d.m + '/' + d.d + '（' + esc(d.w) + (d.hol ? '・祝' : '') + '）</span>' +
@@ -126,7 +126,7 @@ $('list').addEventListener('click', function (e) {
 $('save').addEventListener('click', function () {
   if (!NAME || !VALS || saving) return;
   saving = true; $('save').disabled = true; $('save').textContent = '保存中…';
-  api({ what: 'dutyset', name: NAME, vals: VALS.join(',') }).then(function () {
+  api({ what: 'dutyset', which: 1, name: NAME, vals: VALS.join(',') }).then(function () {
     saving = false; dirty = false; $('save').textContent = '保存する'; keepCache(); summary(); toast('保存しました');
   }).catch(function (e) {
     saving = false; $('save').textContent = '保存する'; summary();
