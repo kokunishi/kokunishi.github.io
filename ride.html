@@ -18,7 +18,7 @@
   <div class="card"><label for="who">お名前（保護者）を選んでください</label><select id="who" disabled><option>読み込み中…</option></select></div>
   <p class="help">係が「配車あり」にした日だけ表示されます。日ごとにボタンを押すと、その場で保存されます。<br>
   「車を出せる」の人数は、後ろに乗せられる子どもの人数です（自分の子は含めず、他の子を何人乗せられるかで数えてください）。<br>
-  事情があるときはメモに書いてください（例：後発で出ます、途中ぬけます、同乗1名希望）。</p>
+  大人も同乗したいときや事情があるときは、コメントに書いてください（例：大人1名も同乗希望、後発で出ます、途中ぬけます）。</p>
   <div id="list"></div>
   <p class="st" id="st"></p>
 </main>
@@ -116,7 +116,7 @@ function render() {
         '<div class="bagrow"><button data-d="' + di + '" data-bag="1" class="' + (a.bag ? 'on' : '') + '">荷物を積める' + (a.bag ? ' ✓' : '') + '</button></div></div>';
     }
     if (a.st) {
-      h += '<div class="memo"><input data-d="' + di + '" value="' + esc(a.memo) + '" placeholder="メモ（任意。例：後発で出ます、途中ぬけます）"></div>';
+      h += '<div class="memo"><input data-d="' + di + '" value="' + esc(a.memo) + '" placeholder="コメント（任意。例：大人1名も同乗希望、後発で出ます）"></div>';
     }
     h += '</div>';
   });
