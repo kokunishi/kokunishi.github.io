@@ -185,6 +185,8 @@ button.opt.on.n{background:linear-gradient(180deg,#fff,#e9e5d6);color:#121000;bo
 .pg-ride .pl{font-size:13px;color:var(--sub);margin:3px 0 11px;line-height:1.7}
 .pg-ride .mykids{font-size:13px;color:var(--ink);background:#1b1b1b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 11px;line-height:1.6}
 .pg-ride .mykids b{color:var(--gold)}
+.pg-ride .kchip{font-size:13px;font-weight:900;padding:6px 12px;margin:4px 4px 2px 0;border-radius:999px;background:#151515;border:1px solid rgba(255,255,255,.22);color:var(--sub)}
+.pg-ride .kchip.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,#f2b800);color:#121000;border-color:transparent}
 .pg-ride .chips{flex-wrap:wrap}
 .pg-ride .chips button.on.k0{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,#f2b800);box-shadow:0 0 22px rgba(255,206,31,.55)}
 .pg-ride .chips button.on.k1{background:linear-gradient(180deg,#fff,#e9e5d6);box-shadow:0 0 20px rgba(244,241,232,.45)}

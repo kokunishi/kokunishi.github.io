@@ -155,6 +155,10 @@ h += '<div class="row"><span class="tag a">A</span><span>' + esc(d.a || '―') +
 h += '<div class="row"><span class="tag n">NEXT</span><span>' + esc(d.n || '―') + '</span></div>';
 if (d.on) {
 h += '<div class="setgrid">' +
+'<button class="tgl' + (!d.team? ' on': '') + '" data-ev="' + d.key + '" data-team="">対象：全員</button>' +
+'<button class="tgl' + (d.team === 'A'? ' on': '') + '" data-ev="' + d.key + '" data-team="A">Aだけ（5・6年）</button>' +
+'<button class="tgl' + (d.team === 'NEXT'? ' on': '') + '" data-ev="' + d.key + '" data-team="NEXT">NEXTだけ（4年以下）</button></div>' +
+'<div class="setgrid">' +
 '<button class="tgl' + (d.far? ' on': '') + '" data-ev="' + d.key + '" data-f="far">遠い会場</button>' +
 '<button class="tgl' + (d.bag? ' on': '') + '" data-ev="' + d.key + '" data-f="bag">荷物が必要</button></div>' +
 '<div class="setgrid"><input type="text" data-evin="' + d.key + '" data-f="dep" value="' + esc(d.dep) + '" placeholder="出発時間（例：7:20）">' +
@@ -170,8 +174,9 @@ $('days').addEventListener('click', e => {
 const b = e.target.closest('button'); if (!b) return;
 if (b.dataset.open) { openDay(b.dataset.open); return;}
 if (b.dataset.ev) {
-const d = dayOf(b.dataset.ev), f = b.dataset.f;
-d[f] =!d[f];
+const d = dayOf(b.dataset.ev);
+if (b.dataset.team !== undefined) d.team = b.dataset.team;
+else { const f = b.dataset.f; d[f] =!d[f]; }
 saveEvent(d); renderDays();
 if (SEL === d.key) renderDetail();
 }
@@ -183,7 +188,7 @@ d[el.dataset.f] = el.value;
 saveEvent(d);
 });
 function saveEvent(d) {
-api({ what: 'rideevent', pass: PASS, key: d.key, on: d.on? '1': '0', far: d.far? '1': '0', bag: d.bag? '1': '0', dep: d.dep || '', title: d.title || ''})
+api({ what: 'rideevent', pass: PASS, key: d.key, on: d.on? '1': '0', far: d.far? '1': '0', bag: d.bag? '1': '0', dep: d.dep || '', title: d.title || '', team: d.team || ''})
 .catch(err => alert('設定を保存できませんでした：' + (err.message || err)));
 }
 

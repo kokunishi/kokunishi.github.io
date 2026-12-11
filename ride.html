@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>国西Monsters 配車希望</title>
-<link rel="stylesheet" href="theme.css?v=11">
+<link rel="stylesheet" href="theme.css?v=12">
 <meta name="theme-color" content="#070707">
 <link rel="icon" href="mark.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -34,6 +34,19 @@ function ans(key) {
   if (!DATA.me) DATA.me = {};
   if (!DATA.me[key]) DATA.me[key] = { st: '', seats: 0, bag: false, memo: '' };
   return DATA.me[key];
+}
+// その日の対象の子（係がAだけ／NEXTだけにした日は学年で絞る）。保護者が選び直したらそちらが優先
+function defKids(d) {
+  var kids = (DATA.kids && DATA.kids[DATA.meName]) || [];
+  return kids.filter(function (nm) {
+    var g = (DATA.kidGrade && DATA.kidGrade[nm]) || 0;
+    if (d.team === 'A') return g >= 5;
+    if (d.team === 'NEXT') return g <= 4;
+    return true;
+  });
+}
+function selKids(d, a) {
+  return (a.kids && a.kids.length) ? a.kids : defKids(d);
 }
 function fillNames(names) {
   if (!names.length) { $('who').innerHTML = '<option>―</option>'; $('list').innerHTML = '<div class="msg">名簿がまだ空です</div>'; return; }
@@ -81,11 +94,17 @@ function render() {
   var h = '';
   DATA.events.forEach(function (d, di) {
     var a = ans(d.key);
+    var myKids = selKids(d, a);
     var we = (d.w === '土' || d.w === '日' || d.hol) ? ' we' : '';
     h += '<div class="day' + we + '"><div class="dh">' + esc(d.label) + '</div><div class="pl">' +
       (d.a && d.a !== '休み' && d.a !== '応援' ? 'A：' + esc(d.a) + '<br>' : '') + (d.n && d.n !== '休み' && d.n !== '応援' ? 'NEXT：' + esc(d.n) : '') +
       (d.dep ? '<br>国西出発 ' + esc(d.dep) : '') + (d.far ? '（遠い会場）' : '') + '</div>' +
-      (kids.length ? '<div class="mykids">この家のお子さん：<b>' + kids.map(esc).join('・') + '</b></div>' : '') +
+      (kids.length > 1
+        ? '<div class="mykids">乗る子を選んでください：' + kids.map(function (nm) {
+            var on = myKids.indexOf(nm) >= 0;
+            return '<button class="kchip' + (on ? ' on' : '') + '" data-d="' + di + '" data-kid="' + esc(nm) + '">' + esc(nm) + (on ? ' ✓' : '') + '</button>';
+          }).join('') + '</div>'
+        : (myKids.length ? '<div class="mykids">この家のお子さん：<b>' + myKids.map(esc).join('・') + '</b></div>' : '')) +
       '<div class="chips">' + CHOICES.map(function (c, ci) {
         return '<button class="k' + ci + (a.st === c[0] ? ' on' : '') + '" data-d="' + di + '" data-st="' + c[0] + '">' + c[1] + '</button>';
       }).join('') + '</div>';
@@ -107,14 +126,19 @@ function keepCache() { cacheSet('kokunishi_ride_cache', DATA); }
 function save(d) {
   var a = ans(d.key);
   keepCache();
-  api({ what: 'ridesave', name: DATA.meName, key: d.key, st: a.st, seats: a.seats || 0, bag: a.bag ? '1' : '0', memo: a.memo || '' })
+  api({ what: 'ridesave', name: DATA.meName, key: d.key, st: a.st, seats: a.seats || 0, bag: a.bag ? '1' : '0', memo: a.memo || '', kids: selKids(d, a).join('|') })
     .then(function () { toast('保存しました'); })
     .catch(function (e) { alert('保存できませんでした。もう一度押してください。\n' + (e.message || e)); });
 }
 $('list').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b || !DATA) return;
   var d = DATA.events[Number(b.dataset.d)], a = ans(d.key);
-  if (b.dataset.st) {
+  if (b.dataset.kid) {
+    var cur = selKids(d, a).slice(), i = cur.indexOf(b.dataset.kid);
+    if (i >= 0) cur.splice(i, 1); else cur.push(b.dataset.kid);
+    a.kids = cur;
+    render(); save(d);
+  } else if (b.dataset.st) {
     a.st = (a.st === b.dataset.st) ? '' : b.dataset.st;
     render(); save(d);
   } else if (b.dataset.seats) {
