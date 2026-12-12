@@ -57,6 +57,15 @@
   .notify .row2 { display:flex; gap:8px; }
   .notify a, .notify button { flex:1; text-align:center; border-radius:10px; padding:11px 0; font-size:14px; font-weight:700; text-decoration:none; border:0; }
   .notify .line { background:#06c755; color:#fff; } .notify .cp { background:#f6f6f4; color:#1d1d1b; border:1px solid #e3e1db; } .notify .x { flex:0 0 64px; background:#fff; color:#77756f; border:1px solid #e3e1db; }
+  .tblwrap { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; }
+  .tblwrap h2 { margin:0 0 8px; font-size:16px; text-align:center; }
+  table.plan { width:100%; border-collapse:collapse; font-size:12px; }
+  table.plan th, table.plan td { border:1px solid var(--line); padding:3px 5px; text-align:left; vertical-align:top; }
+  table.plan th { background:#1d1d1b; color:#fff; font-size:11px; }
+  table.plan td.dt { white-space:nowrap; font-weight:700; width:52px; }
+  table.plan tr.we td { background:var(--we); }
+  table.plan td .memo { margin:0; }
+  .viewbtn { width:100%; margin-bottom:12px; }
   .toast { position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:#1d1d1b; color:#fff;
            padding:10px 18px; border-radius:999px; font-size:14px; display:none; z-index:9; }
 </style>
@@ -73,6 +82,7 @@
     <div style="margin-top:10px;text-align:right"><button class="btn" id="go">開く</button></div>
   </div>
   <div class="tabs" id="tabs" style="display:none"></div>
+  <button class="btn ghost viewbtn" id="viewbtn" style="display:none">表で見る（コーチに見せる用）</button>
   <div id="pubbox"></div>
   <div id="monthbox"></div>
   <p class="help" id="help" style="display:none">固定の練習（戸田小・国西小）は自動で入っています。<b>固定と違う日だけ</b>「変更」を押して入力してください。「固定どおり」を選ぶと元に戻ります。</p>
@@ -93,7 +103,7 @@ function api(params) {
 <script>
 const PLACES = ['国西', '戸田小', '市原小', '菊間', '加茂', '八幡'];
 const TIMES = []; for (let h = 7; h <= 21; h++) for (let m = 0; m < 60; m += 15) TIMES.push(h + '：' + (m ? m : '00'));
-let PASS = '', D = null, open = -1, ED = null, W = 0, CHG = [];
+let PASS = '', D = null, open = -1, ED = null, W = 0, CHG = [], TABLE = false;
 try { CHG = JSON.parse(localStorage.getItem('kokunishi_chg') || '[]'); } catch (e) { CHG = []; }
 const $ = id => document.getElementById(id);
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -108,6 +118,7 @@ $('tabs').addEventListener('click', e => {
   W = w; load();
 });
 $('go').addEventListener('click', () => { PASS = $('pass').value.trim(); load(); });
+$('viewbtn').addEventListener('click', () => { TABLE = !TABLE; open = -1; $('viewbtn').textContent = TABLE ? '入力画面に戻る' : '表で見る（コーチに見せる用）'; render(); window.scrollTo(0, 0); });
 
 function load() {
   $('list').innerHTML = '<div class="msg">読み込み中…</div>';
@@ -123,6 +134,8 @@ function load() {
     $('tabs').innerHTML = (d.tabs || []).map((t, k) => '<button data-w="' + k + '" class="' + (k === W ? 'on' : '') + '">' + esc(t) + '</button>').join('');
     $('sub').textContent = d.title + 'の予定' + (d.saved ? '（確定済みの予定表）' : '');
     $('note').style.display = d.saved ? 'block' : 'none';
+    $('viewbtn').style.display = 'block';
+    $('viewbtn').textContent = TABLE ? '入力画面に戻る' : '表で見る（コーチに見せる用）';
     pubRender();
     monthRender();
     notifyRender();
@@ -212,7 +225,15 @@ function build(t) {
   return t.text.trim();
 }
 
+function renderTable() {
+  $('list').innerHTML = '<div class="tblwrap"><h2>' + esc(D.title) + ' 予定表</h2><table class="plan">' +
+    '<tr><th>日付</th><th>A</th><th>NEXT</th></tr>' +
+    D.days.map(d => '<tr' + ((d.w === '土' || d.w === '日' || d.hol) ? ' class="we"' : '') + '><td class="dt">' + d.m + '/' + d.d + '（' + esc(d.w) + (d.hol ? '祝' : '') + '）</td>' +
+      '<td>' + esc(d.fa || '―') + '</td><td>' + esc(d.fn || '―') + (d.memo ? '<div class="memo">' + esc(d.memo) + '</div>' : '') + '</td></tr>').join('') +
+    '</table></div>';
+}
 function render() {
+  if (TABLE) { renderTable(); return; }
   $('list').innerHTML = D.days.map(d => {
     const we = (d.w === '土' || d.w === '日' || d.hol) ? ' we' : '';
     let h = '<div class="day' + we + '" id="d' + d.i + '"><div class="dh"><span>' + d.m + '/' + d.d + '（' + esc(d.w) + (d.hol ? '・祝' : '') + '）</span>' +
