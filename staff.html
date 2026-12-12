@@ -15,6 +15,10 @@
 <h1>スタッフ可否</h1><p id="sub">読み込み中…</p></header>
 <nav id="nav"></nav>
 <main>
+  <div id="mtabs" style="display:flex;gap:6px;margin-bottom:12px">
+    <button id="tab0" style="flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #e3e1db;background:#070707;color:#fff;font-weight:700;font-size:15px">今月</button>
+    <button id="tab1" style="flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #e3e1db;background:#fff;color:#777;font-weight:700;font-size:15px">来月</button>
+  </div>
   <div class="pick">
     <label for="who">お名前を選んでください</label>
     <select id="who" disabled><option value="">読み込み中…</option></select>
@@ -33,7 +37,7 @@
 
 nav('staff');
 var NDAYS = 31, CACHE_KEY = 'kokunishi_staff_cache';
-var DATA = null, VALS = null, NAME = '', dirty = false, fresh = false, saving = false, reqId = 0;
+var DATA = null, VALS = null, NAME = '', dirty = false, fresh = false, saving = false, reqId = 0, WHICH = 0;
 try { NAME = localStorage.getItem('kokunishi_staff') || ''; } catch (e) {}
 
 function normVals(v) {
@@ -50,11 +54,11 @@ function setSub() { $('sub').textContent = DATA.title + '　' + DATA.days.length
 function msg(t) { $('list').innerHTML = '<div class="msg">' + t + '</div>'; }
 function keepCache() {
   if (!DATA) return;
-  cacheSet(CACHE_KEY, { title: DATA.title, days: DATA.days, names: DATA.names, meName: VALS ? NAME : '', me: VALS });
+  cacheSet(CACHE_KEY + '_' + WHICH, { title: DATA.title, days: DATA.days, names: DATA.names, meName: VALS ? NAME : '', me: VALS });
 }
 
 // ① 前回のデータをすぐ表示（最新が届くまで保存・入力はロック）
-var C = cacheGet(CACHE_KEY);
+var C = cacheGet(CACHE_KEY + '_0');
 if (C && C.days && C.names) {
   DATA = C; fillNames(C.names); setSub();
   if (NAME && C.meName === NAME && C.me) { VALS = normVals(C.me); render(); $('st').textContent = '前回の内容を表示中…最新を確認しています'; }
@@ -65,7 +69,7 @@ if (C && C.days && C.names) {
 // ② 最新を取得
 function load(n) {
   var my = ++reqId; fresh = false;
-  return api({ what: 'staffdata', name: n || '' }).then(function (d) {
+  return api({ what: 'staffdata', name: n || '', which: WHICH }).then(function (d) {
     if (my !== reqId) return;
     DATA = d; fillNames(d.names); setSub();
     if (n && d.me) { VALS = normVals(d.me); dirty = false; fresh = true; render(); }
@@ -80,6 +84,21 @@ function load(n) {
   });
 }
 load(NAME);
+function setTab(w) {
+  if (w === WHICH) return;
+  if (dirty && !confirm('保存していない変更があります。月を切り替えますか？')) return;
+  WHICH = w; dirty = false; VALS = null; fresh = false;
+  var on = 'flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #e3e1db;background:#070707;color:#fff;font-weight:700;font-size:15px';
+  var off = 'flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #e3e1db;background:#fff;color:#777;font-weight:700;font-size:15px';
+  $('tab0').style.cssText = w === 0 ? on : off;
+  $('tab1').style.cssText = w === 1 ? on : off;
+  var c = cacheGet(CACHE_KEY + '_' + w);
+  if (c && c.days && c.names) { DATA = c; fillNames(c.names); setSub(); if (NAME && c.meName === NAME && c.me) { VALS = normVals(c.me); render(); } }
+  msg('読み込み中…'); summary();
+  load(NAME);
+}
+$('tab0').addEventListener('click', function () { setTab(0); });
+$('tab1').addEventListener('click', function () { setTab(1); });
 
 $('who').addEventListener('change', function (e) {
   var n = e.target.value;
@@ -100,7 +119,7 @@ function chip(i, val, text, cls) {
 }
 function render() {
   if (!DATA || !VALS) return;
-  if (!DATA.days.length) { msg('今月の対象日はまだありません'); summary(); return; }
+  if (!DATA.days.length) { msg('対象日はまだありません'); summary(); return; }
   $('list').innerHTML = DATA.days.map(function (d) {
     var we = (d.w === '土' || d.w === '日' || d.hol) ? ' we' : '';
     return '<div class="day' + we + '"><div class="dh"><span>' + d.m + '/' + d.d + '（' + esc(d.w) + (d.hol ? '・祝' : '') + '）</span>' +
@@ -127,7 +146,7 @@ $('list').addEventListener('click', function (e) {
 $('save').addEventListener('click', function () {
   if (!NAME || !VALS || saving) return;
   saving = true; $('save').disabled = true; $('save').textContent = '保存中…';
-  api({ what: 'staffset', name: NAME, vals: VALS.join(',') }).then(function () {
+  api({ what: 'staffset', name: NAME, vals: VALS.join(','), which: WHICH }).then(function () {
     saving = false; dirty = false; $('save').textContent = '保存する'; keepCache(); summary(); toast('保存しました');
   }).catch(function (e) {
     saving = false; $('save').textContent = '保存する'; summary();
