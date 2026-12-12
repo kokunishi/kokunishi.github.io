@@ -93,6 +93,15 @@
 <div class="toast" id="toast"></div>
 
 <script>
+var PAGE_VER = '20261212c';
+(function () {
+  try {
+    fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/PAGE_VER = '([^']+)'/);
+      if (m && m[1] !== PAGE_VER && location.search.indexOf('v=' + m[1]) < 0) location.replace(location.pathname + '?v=' + m[1]);
+    }).catch(function () {});
+  } catch (e) {}
+})();
 var GAS = 'https://script.google.com/macros/s/AKfycbzWKxTzp-gFCTlm5i-hG02nMi_izvL6k5xKX6Kkl_a-sBGoyK1wJoWLtrCyrT1owAv1WA/exec';
 function api(params) {
   var q = 'mode=api&t=' + Date.now();
