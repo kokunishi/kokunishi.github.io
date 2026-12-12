@@ -57,10 +57,18 @@
       log.appendChild(d); log.scrollTop = log.scrollHeight;
     }
     var busy = false;
+    var INSTANT = {
+      '休むときはどうすればいい？': '休む日だけ「出欠連絡」ページで連絡してください。選手の名前を選び、休む日の「欠席」を押すとその場で保存されます。出席する日は何もしなくて大丈夫です。\n\nhttps://kokunishi.github.io/attend.html',
+      '当番希望はどこから？': '「当番希望」ページから出します。お名前を選び、当番に入れる日の「入る」を押して、最後に「保存する」を押すと完了です。\n\nhttps://kokunishi.github.io/duty.html',
+      '写真登録は必須？': '登録は自由で、必須ではありません。登録しない場合は名前の頭文字が表示されます。「写真を消す」でいつでも削除でき、選び直せば変更もできます。\n\nhttps://kokunishi.github.io/photo.html',
+      '配車の人数はどう数える？': '人数は、自分の子は含めず、他の子を何人乗せられるかで数えてください。荷物を積める場合は「荷物を積める」も押してください。\n\nhttps://kokunishi.github.io/ride.html',
+      'マニュアルはどこ？': '保護者用マニュアル（PDF）に、予定表の見方・出欠連絡・当番希望・当日出席簿・写真登録の使い方が画面つきで載っています。\n\nhttps://kokunishi.github.io/parents-manual.pdf'
+    };
     function ask(q) {
       if (!q || busy) return;
-      busy = true;
       addMsg(q, 'user');
+      if (INSTANT[q]) { addMsg(INSTANT[q], 'bot'); return; }
+      busy = true;
       addMsg('考えています…', 'bot');
       var wait = log.lastChild;
       fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ question: q }) })
