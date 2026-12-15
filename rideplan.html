@@ -73,6 +73,21 @@ h3 { font-size:13px; margin:14px 0 6px;}
 .notify.row2 { display:flex; gap:8px;}
 .notify a,.notify button { flex:1; text-align:center; border-radius:10px; padding:11px 0; font-size:14px; font-weight:700; text-decoration:none; border:0;}
 .notify.line { background:#06c755; color:#fff;}.notify.cp { background:#f6f6f4; color:#1d1d1b; border:1px solid #e3e1db;}.notify.x { flex:0 0 64px; background:#fff; color:#77756f; border:1px solid #e3e1db;}
+
+.boardwrap { position:fixed; inset:0; background:#fff; z-index:20; overflow:auto; padding:14px 10px 30px;}
+.board { max-width:760px; margin:0 auto; background:#fff; color:#111;}
+.board h2 { text-align:center; font-size:26px; margin:6px 0 14px;}
+.bgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border:3px solid #111;}
+.bcell { border:1.5px solid #111; padding:8px; min-height:150px;}
+.bdrv { background:#7d9fd1; text-align:center; font-weight:700; font-size:18px; padding:5px 2px; margin:-8px -8px 8px; border-bottom:1.5px solid #111;}
+.bchips { display:flex; flex-wrap:wrap; gap:5px;}
+.bchip { border:2px solid #2f6fb3; padding:3px 8px; font-weight:700; font-size:15px; background:#fff;}
+.bchip.ad { border-color:#3f8a3a;}
+.bbag { display:inline-block; background:#ffe45c; font-size:12px; font-weight:700; padding:2px 8px; margin-top:6px;}
+.bfoot { display:grid; grid-template-columns:1fr 1fr; gap:0; border:3px solid #111; border-top:0;}
+.bfoot .bcell { min-height:0; font-size:14px; line-height:1.7;}
+.bfoot .t { font-weight:700; text-align:center; margin-bottom:4px;}
+.bclose { display:block; margin:16px auto 0; }
 .toast { position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:#1d1d1b; color:#fff;
 padding:10px 18px; border-radius:999px; font-size:14px; display:none; z-index:9;}
 </style>
@@ -162,7 +177,7 @@ h += '<div class="setgrid">' +
 '<button class="tgl' + (d.far? ' on': '') + '" data-ev="' + d.key + '" data-f="far">遠い会場</button>' +
 '<button class="tgl' + (d.bag? ' on': '') + '" data-ev="' + d.key + '" data-f="bag">荷物が必要</button></div>' +
 '<div class="setgrid"><input type="text" data-evin="' + d.key + '" data-f="dep" value="' + esc(d.dep) + '" placeholder="出発時間（例：7:20）">' +
-'<input type="text" data-evin="' + d.key + '" data-f="title" value="' + esc(d.title) + '" placeholder="見出し（例：A練習試合）"></div>' +
+'<input type="text" data-evin="' + d.key + '" data-f="title" value="' + esc(d.title) + '" placeholder="場所（例：坪井小学校）"></div>' +
 '<div class="setgrid"><button class="btn pur" data-open="' + d.key + '">この日の配車を開く</button>' +
 (d.plan? '<span class="memo">配車の下書き・確定あり</span>': '<span class="memo">配車はまだです</span>') + '</div>';
 }
@@ -247,7 +262,8 @@ if (!g.car.length &&!g.ride.length) h += '<p class="help">まだ希望が入っ�
 
 h += '<div class="acts"><button class="btn pur" id="autobtn">自動で組む</button>' +
 '<button class="btn" id="savebtn">保存する（確定）</button>' +
-'<button class="btn ghost" id="linebtn">LINE用の文を作る</button></div>';
+'<button class="btn ghost" id="linebtn">LINE用の文を作る</button>' +
+'<button class="btn ghost" id="boardbtn">表で見る（スクショ用）</button></div>';
 h += '<p class="help">子の名前を押して選び、移したい車（または自走・要確認の欄）を押すと移ります。大人（同乗の母・コーチ・審判）は自動では置かないので、車ごとに名前を入れてください。直したら「保存する」を押してください。</p>';
 
 (PLAN.warnings || []).forEach(w => { h += '<div class="warn">⚠ ' + esc(w) + '</div>';});
@@ -268,6 +284,7 @@ $('detail').innerHTML = h;
 $('autobtn').onclick = doAuto;
 $('savebtn').onclick = doSave;
 $('linebtn').onclick = showLine;
+$('boardbtn').onclick = showBoard;
 $('roleadd').onclick = () => {
 const lb = $('rolelabel').value.trim(), who = $('rolewho').value.trim();
 if (!lb &&!who) return;
@@ -365,6 +382,37 @@ api({ what: 'rideplansave', pass: PASS, key: SEL, plan: JSON.stringify(PLAN)}).t
 const d = dayOf(SEL); d.plan = r.plan; PLAN = copyPlan(r.plan);
 renderDays(); renderDetail(); toast('保存しました');
 }).catch(e => { b.disabled = false; b.textContent = '保存する（確定）'; alert('保存できませんでした：' + (e.message || e));});
+}
+
+
+function showBoard() {
+const d = dayOf(SEL);
+let venue = d.title || '';
+const at = String(d.a || d.n || '').split(/[@＠]/); if (!venue && at.length > 1) venue = at[1].trim();
+let dep = d.dep || '';
+if (!venue && dep && !/[0-9０-９]/.test(dep)) { venue = dep; dep = '';}
+const title = (d.label || '') + (venue? '（' + venue + '）': '');
+let cells = PLAN.cars.map(c =>
+'<div class="bcell"><div class="bdrv">' + esc(c.driver) + '号</div><div class="bchips">' +
+c.adults.map(a => '<span class="bchip ad">' + esc(a) + '</span>').join('') +
+c.kids.map(nm => '<span class="bchip">' + esc(given(nm)) + '</span>').join('') +
+'</div>' + (c.bag? '<span class="bbag">チーム荷物</span>': '') + '</div>').join('');
+const rem = (3 - PLAN.cars.length % 3) % 3;
+for (let i = 0; i < rem; i++) cells += '<div class="bcell"></div>';
+let extra = '';
+if (PLAN.self.length) extra += '<div class="bcell"><div class="bdrv">自走</div><div class="bchips">' +
+PLAN.self.map(nm => '<span class="bchip">' + esc(given(nm)) + '</span>').join('') + '</div></div>';
+PLAN.roles.forEach(r => { extra += '<div class="bcell"><div class="bdrv">' + esc(r.label) + '</div><div class="bchips"><span class="bchip ad">' + esc(r.who) + '</span></div></div>';});
+if (PLAN.unassigned.length) extra += '<div class="bcell"><div class="bdrv">要確認</div><div class="bchips">' +
+PLAN.unassigned.map(u => '<span class="bchip">' + esc(given(u.name)) + '</span>').join('') + '</div></div>';
+const html = '<div class="boardwrap" id="boardwrap"><div class="board"><h2>' + esc(title) + '</h2>' +
+(dep? '<p style="text-align:center;margin:-8px 0 12px;font-weight:700">国西出発 ' + esc(dep) + '</p>': '') +
+'<div class="bgrid">' + cells + extra + '</div>' +
+'<div class="bfoot"><div class="bcell"><div class="t">【チーム荷物】</div>○バズーカ ○ペタペタ<br>○スコア ○氷嚢<br>○救急バック ○作戦板</div>' +
+'<div class="bcell"><div class="t">【保護者荷物】</div>○物干し ○トイレセット<br>○三脚 ○団旗<br>○毛布 ○シート</div></div>' +
+'<button class="btn ghost bclose" id="boardclose">閉じる</button></div></div>';
+document.body.insertAdjacentHTML('beforeend', html);
+$('boardclose').onclick = () => $('boardwrap').remove();
 }
 
 function lineText() {
