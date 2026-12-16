@@ -407,10 +407,10 @@ renderDays(); renderDetail(); toast('保存しました');
 
 function showBoard() {
 const d = dayOf(SEL);
-let venue = d.title || '';
+let dep = d.dep || '', venue = '';
+if (dep && !/[0-9０-９]/.test(dep)) { venue = dep; dep = '';}
+if (!venue) venue = d.title || '';
 const at = String(d.a || d.n || '').split(/[@＠]/); if (!venue && at.length > 1) venue = at[1].trim();
-let dep = d.dep || '';
-if (!venue && dep && !/[0-9０-９]/.test(dep)) { venue = dep; dep = '';}
 const title = (d.label || '') + (venue? '（' + venue + '）': '');
 let cells = PLAN.cars.map(c =>
 '<div class="bcell"><div class="bdrv">' + esc(c.driver) + '号</div><div class="bchips">' +
