@@ -270,7 +270,9 @@ h += '<p class="help">子の名前を押して選び、移したい車（また�
 if ((PLAN.absent || []).length) h += '<div class="warn" style="background:#e3eefa;color:#2f6fb3">出欠連絡で欠席の子は外しています：' + PLAN.absent.map(esc).join('・') + '</div>';
 
 PLAN.cars.forEach((c, i) => { h += carHtml(c, i);});
-h += sectHtml('self', '自走', PLAN.self.map(nm => kidHtml(nm, 'self', '')));
+h += sectHtml('self', '自走', PLAN.self.map(nm => kidHtml(nm, 'self', '') + ((PLAN.selfBag || []).indexOf(nm) >= 0? '<span class="bbag">保護者荷物</span>': '')).join(''));
+if (PLAN.self.length) h += '<div class="sect"><div class="sh">自走の保護者荷物（押すと付け外し）</div><div class="spare">' +
+PLAN.self.map(nm => '<button data-selfbag="' + esc(nm) + '">' + esc(nm) + ((PLAN.selfBag || []).indexOf(nm) >= 0? ' ✓': '') + '</button>').join('') + '</div></div>';
 h += '<div class="sect" id="roles"><div class="sh">役割（ポット当番など）</div><div class="kids">' +
 PLAN.roles.map((r, i) => '<button class="ad" data-role="' + i + '">' + esc(r.label) + '：' + esc(r.who) + ' ✕</button>').join('') + '</div>' +
 '<div class="adin"><input type="text" id="rolelabel" placeholder="役割（例：ポット当番）"><input type="text" id="rolewho" placeholder="名前"><button id="roleadd">追加</button></div></div>';
@@ -309,7 +311,8 @@ function carHtml(c, i) {
 let h = '<div class="car" data-drop="car:' + i + '"><div class="ch"><span class="nm">🚗</span>' +
 '<select data-driver="' + i + '">' + driverOpts_(c.driver) + '</select>' +
 '<span class="nm">号</span>' +
-'<button class="tgl' + (c.bag? ' on': '') + '" data-bag="' + i + '">荷物</button>' +
+'<button class="tgl' + (c.bag? ' on': '') + '" data-bag="' + i + '">チーム荷物</button>' +
+'<button class="tgl' + (c.pbag? ' on': '') + '" data-pbag="' + i + '">保護者荷物</button>' +
 '<button class="del" data-delcar="' + i + '">車を消す</button></div>';
 h += '<div class="lbl">子ども（' + c.kids.length + '人）</div><div class="kids">' + c.kids.map(nm => kidHtml(nm, 'car', '')).join('') + '</div>';
 h += '<div class="lbl">大人（同乗）</div><div class="ads">' + c.adults.map((a, ai) => '<button class="ad" data-adult="' + i + ':' + ai + '">' + esc(a) + ' ✕</button>').join('') + '</div>' +
@@ -339,6 +342,9 @@ const ab = e.target.closest('[data-adult]');
 if (ab) { const p = ab.dataset.adult.split(':'); PLAN.cars[Number(p[0])].adults.splice(Number(p[1]), 1); renderDetail(); return;}
 const rb = e.target.closest('[data-role]');
 if (rb) { PLAN.roles.splice(Number(rb.dataset.role), 1); renderDetail(); return;}
+const sbb = e.target.closest('[data-selfbag]');
+if (sbb) { PLAN.selfBag = PLAN.selfBag || []; const ix = PLAN.selfBag.indexOf(sbb.dataset.selfbag);
+if (ix >= 0) PLAN.selfBag.splice(ix, 1); else PLAN.selfBag.push(sbb.dataset.selfbag); renderDetail(); return;}
 const sb = e.target.closest('[data-spare]');
 if (sb) {
 PLAN.spare = PLAN.spare.filter(n => n!== sb.dataset.spare);
@@ -347,6 +353,8 @@ renderDetail(); return;
 }
 const bb = e.target.closest('[data-bag]');
 if (bb) { const c = PLAN.cars[Number(bb.dataset.bag)]; c.bag =!c.bag; renderDetail(); return;}
+const pb = e.target.closest('[data-pbag]');
+if (pb) { const c = PLAN.cars[Number(pb.dataset.pbag)]; c.pbag =!c.pbag; renderDetail(); return;}
 const db = e.target.closest('[data-delcar]');
 if (db) {
 const i = Number(db.dataset.delcar), c = PLAN.cars[i];
@@ -396,12 +404,12 @@ let cells = PLAN.cars.map(c =>
 '<div class="bcell"><div class="bdrv">' + esc(c.driver) + '号</div><div class="bchips">' +
 c.adults.map(a => '<span class="bchip ad">' + esc(a) + '</span>').join('') +
 c.kids.map(nm => '<span class="bchip">' + esc(given(nm)) + '</span>').join('') +
-'</div>' + (c.bag? '<span class="bbag">チーム荷物</span>': '') + '</div>').join('');
+'</div>' + (c.bag? '<span class="bbag">チーム荷物</span> ': '') + (c.pbag? '<span class="bbag">保護者荷物</span>': '') + '</div>').join('');
 const rem = (3 - PLAN.cars.length % 3) % 3;
 for (let i = 0; i < rem; i++) cells += '<div class="bcell"></div>';
 let extra = '';
 if (PLAN.self.length) extra += '<div class="bcell"><div class="bdrv">自走</div><div class="bchips">' +
-PLAN.self.map(nm => '<span class="bchip">' + esc(given(nm)) + '</span>').join('') + '</div></div>';
+PLAN.self.map(nm => '<span class="bchip">' + esc(given(nm)) + '</span>' + ((PLAN.selfBag || []).indexOf(nm) >= 0? '<span class="bbag">保護者荷物</span>': '')).join('') + '</div></div>';
 PLAN.roles.forEach(r => { extra += '<div class="bcell"><div class="bdrv">' + esc(r.label) + '</div><div class="bchips"><span class="bchip ad">' + esc(r.who) + '</span></div></div>';});
 if (PLAN.unassigned.length) extra += '<div class="bcell"><div class="bdrv">要確認</div><div class="bchips">' +
 PLAN.unassigned.map(u => '<span class="bchip">' + esc(given(u.name)) + '</span>').join('') + '</div></div>';
