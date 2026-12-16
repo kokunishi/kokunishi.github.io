@@ -278,6 +278,14 @@ PLAN.self.map(nm => '<button data-selfbag="' + esc(nm) + '">' + esc(nm) + ((PLAN
 h += '<div class="sect" id="roles"><div class="sh">役割（ポット当番など）</div><div class="kids">' +
 PLAN.roles.map((r, i) => '<button class="ad" data-role="' + i + '">' + esc(r.label) + '：' + esc(r.who) + ' ✕</button>').join('') + '</div>' +
 '<div class="adin"><input type="text" id="rolelabel" placeholder="役割（例：ポット当番）"><input type="text" id="rolewho" placeholder="名前"><button id="roleadd">追加</button></div></div>';
+const inPlan = {};
+PLAN.cars.forEach(c => c.kids.forEach(nm => inPlan[nm] = 1));
+PLAN.self.forEach(nm => inPlan[nm] = 1);
+PLAN.unassigned.forEach(u => inPlan[u.name] = 1);
+const notIn = (D.players || []).filter(pl => !inPlan[pl.name]);
+if (notIn.length) h += '<div class="sect"><div class="sh">子を追加（未回答の家庭の子など）</div>' +
+'<div class="adin"><select id="addkid">' + notIn.map(pl => '<option>' + esc(pl.name) + '</option>').join('') + '</select>' +
+'<button id="addkidbtn">要確認に入れる</button></div></div>';
 h += sectHtml('unassigned', '要確認（まだ車が決まっていない子）', PLAN.unassigned.map(u => kidHtml(u.name, 'unassigned', u.why || '')));
 h += '<div class="sect"><div class="sh">車を追加（コーチの車など）</div>' +
 '<div class="adin"><input type="text" id="newdriver" placeholder="運転手の名前（例：ゆきコーチ）"><button id="addcar">車を追加</button></div></div>';
@@ -294,6 +302,8 @@ const lb = $('rolelabel').value.trim(), who = $('rolewho').value.trim();
 if (!lb &&!who) return;
 PLAN.roles.push({ label: lb, who: who}); renderDetail();
 };
+const akb = $('addkidbtn');
+if (akb) akb.onclick = () => { PLAN.unassigned.push({ name: $('addkid').value, why: ''}); renderDetail();};
 $('addcar').onclick = () => {
 const v = $('newdriver').value.trim();
 if (!v) return;
