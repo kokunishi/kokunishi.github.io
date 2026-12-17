@@ -118,9 +118,28 @@ function render() {
     if (a.st) {
       h += '<div class="memo"><input data-d="' + di + '" value="' + esc(a.memo) + '" placeholder="コメント（任意。例：大人1名も同乗希望、後発で出ます）"></div>';
     }
+    h += answersHtml(d);
     h += '</div>';
   });
   $('list').innerHTML = h;
+}
+
+function answersHtml(d) {
+  var ans = d.answers || {}, names = Object.keys(ans);
+  if (!names.length) return '<div class="allans"><div class="lbl2">みんなの回答</div><div class="ansline">まだ回答はありません</div></div>';
+  var groups = [['car','車を出せる'],['ride','乗せてほしい'],['self','自走'],['out','不参加']];
+  var h = '<div class="allans"><div class="lbl2">みんなの回答（' + names.length + '家庭）</div>';
+  groups.forEach(function (g) {
+    var list = names.filter(function (n) { return ans[n].st === g[0]; });
+    if (!list.length) return;
+    h += '<div class="ansline"><b>' + g[1] + '</b>：' + list.map(function (n) {
+      var x = ans[n], t = esc(n);
+      if (g[0] === 'car' && x.seats) t += '（後ろ' + x.seats + '人' + (x.bag ? '・荷物OK' : '') + '）';
+      if (x.memo) t += '「' + esc(x.memo) + '」';
+      return t;
+    }).join('、') + '</div>';
+  });
+  return h + '</div>';
 }
 function keepCache() { cacheSet('kokunishi_ride_cache', DATA); }
 function save(d) {
