@@ -127,17 +127,20 @@ function render() {
 function answersHtml(d) {
   var ans = d.answers || {}, names = Object.keys(ans);
   if (!names.length) return '<div class="allans"><div class="lbl2">みんなの回答</div><div class="ansline">まだ回答はありません</div></div>';
-  var groups = [['car','車を出せる'],['ride','乗せてほしい'],['self','自走'],['out','不参加']];
+  var groups = [['car','🚗 車を出せる','#1a7f37'],['ride','🙋 乗せてほしい','#b45309'],['self','自走','#555'],['out','不参加','#999']];
   var h = '<div class="allans"><div class="lbl2">みんなの回答（' + names.length + '家庭）</div>';
   groups.forEach(function (g) {
     var list = names.filter(function (n) { return ans[n].st === g[0]; });
     if (!list.length) return;
-    h += '<div class="ansline"><b>' + g[1] + '</b>：' + list.map(function (n) {
-      var x = ans[n], t = esc(n);
-      if (g[0] === 'car' && x.seats) t += '（後ろ' + x.seats + '人' + (x.bag ? '・荷物OK' : '') + '）';
-      if (x.memo) t += '「' + esc(x.memo) + '」';
-      return t;
-    }).join('、') + '</div>';
+    h += '<div class="ansgroup" style="color:' + g[2] + '">' + g[1] + '（' + list.length + '）</div>';
+    list.forEach(function (n) {
+      var x = ans[n];
+      h += '<div class="ansrow"><span class="ansname">' + esc(n) + '</span>';
+      if (g[0] === 'car' && x.seats) h += '<span class="anstag">後ろ' + x.seats + '人</span>';
+      if (g[0] === 'car' && x.bag) h += '<span class="anstag bag">荷物OK</span>';
+      if (x.memo) h += '<span class="ansmemo">' + esc(x.memo) + '</span>';
+      h += '</div>';
+    });
   });
   return h + '</div>';
 }
