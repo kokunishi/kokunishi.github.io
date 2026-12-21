@@ -32,6 +32,7 @@
   var fab = document.createElement('button');
   fab.id = 'kmAiopFab'; fab.type = 'button'; fab.textContent = '💬 質問する';
   fab.setAttribute('aria-label', '案内AIを開く');
+  if (document.querySelector('.bar')) fab.style.bottom = 'calc(92px + env(safe-area-inset-bottom))'; // 保存バーと重ならないよう上に逃がす
 
   var panel = document.createElement('section');
   panel.id = 'kmAiopPanel'; panel.setAttribute('aria-label', '国西Monsters 案内AI');
