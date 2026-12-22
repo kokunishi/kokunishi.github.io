@@ -106,7 +106,8 @@ function render(keepScroll) {
       return '<div' + anchor + ' class="day' + (d.w === '土' || d.w === '日' || d.hol ? ' we' : '') + (isToday ? ' today' : '') + (past ? ' past' : '') + (isNext ? ' nx' : '') + (has ? '' : ' empty') + '">' +
         '<div class="dd"><b>' + d.d + '</b><i>' + wd + '</i></div><div class="dm">' +
         (badge ? '<div class="dbadge">' + badge + '</div>' : '') +
-        (has ? team('A', 'a', d.a, d.ad, d.aon) + team('NEXT', 'n', d.n, d.nd, d.non) + (d.memo ? '<div class="memo">' + esc(d.memo) + '</div>' : '') : '<div class="none">練習なし</div>') + '</div></div>';
+        (has ? team('A', 'a', d.a, d.ad, d.aon) + team('NEXT', 'n', d.n, d.nd, d.non) + (d.memo ? '<div class="memo">' + esc(d.memo) + '</div>' : '') +
+          (d.xd ? '<div class="memo">' + esc(d.xlabel || '追加') + '当番 ' + esc(d.xd) + '</div>' : '') : '<div class="none">練習なし</div>') + '</div></div>';
     }).join('');
   }
   $('bar').innerHTML = isThis && anchored ? '<div class="todaybar"><span>今日は ' + T.m + '/' + T.d + '</span><a href="#now" id="go">今日の予定へ ↓</a></div>' : '';
@@ -131,7 +132,7 @@ function tableHtml(M, T, ai) {
       '<td' + g('gy') + '>' + d.d + '</td><td' + g('gy') + '>' + esc(d.w) + '</td>' +
       '<td' + g('bl') + '>' + cellTxt(d.a) + '</td><td' + g('bl') + '>' + esc(d.ad) + '</td>' +
       '<td' + g('gr') + '>' + cellTxt(d.n) + '</td><td' + g('gr') + '>' + esc(d.nd) + '</td>' +
-      '<td' + g('gy') + '>' + esc(d.memo) + '</td></tr>';
+      '<td' + g('gy') + '>' + esc(d.memo) + (d.xd ? '<br>' + esc(d.xlabel || '追加') + '当番：' + esc(d.xd) : '') + '</td></tr>';
   }).join('');
   return '<table class="tbl"><colgroup><col style="width:7%"><col style="width:7%"><col style="width:24%"><col style="width:10%"><col style="width:24%"><col style="width:10%"><col style="width:18%"></colgroup>' +
     '<thead><tr><th></th><th>曜</th><th class="bl">A</th><th>当番</th><th class="gr">NEXT/<wbr>Second</th><th>当番</th><th>備考</th></tr></thead><tbody>' + body + '</tbody></table>';
@@ -157,7 +158,7 @@ function buildImage(M, logo) {
   const m = document.createElement('canvas').getContext('2d');
   m.font = FS + 'px ' + FONT;
   const rows = M.days.map(d => {
-    const cells = [String(d.d), d.w || '', d.a || '', d.ad || '', d.n || '', d.nd || '', d.memo || ''];
+    const cells = [String(d.d), d.w || '', d.a || '', d.ad || '', d.n || '', d.nd || '', (d.memo || '') + (d.xd ? '\n' + (d.xlabel || '追加') + '当番：' + d.xd : '')];
     const lines = cells.map((t, i) => wrapText(m, t, CW[i] - 14));
     const h = Math.max(MINH, Math.max.apply(null, lines.map(l => l.length)) * LH + 12);
     return { lines: lines, h: h, we: d.w === '土' || d.w === '日' || !!d.hol };

@@ -101,7 +101,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-var PAGE_VER = '20261222d';
+var PAGE_VER = '20261223b';
 (function () {
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -173,7 +173,7 @@ function dutyRender() {
   const box = $('dutybox');
   if (!D || !D.isNext) { box.innerHTML = ''; return; }
   box.innerHTML = '<div class="card"><b>来月の当番を決める</b>' +
-    '<p class="help" style="margin:6px 0">集まった当番希望から、回数が少ない人を選んで自動で決めます。手で決めた分は変わりません。</p>' +
+    '<p class="help" style="margin:6px 0">集まった当番希望から、回数が少ない人を選んで自動で決めます。手で決めた分は変わりません。備考に時間がある日は、追加当番（例：6年練習）を手で決められます。</p>' +
     '<button class="btn" id="dutybtn">当番を自動で決める</button><div id="dutylist" style="margin-top:10px"></div></div>';
   $('dutybtn').onclick = () => {
     if (!confirm('来月の当番を、希望をもとに自動で決めますか？')) return;
@@ -185,10 +185,11 @@ function dutyRender() {
       $('dutybtn').disabled = false; $('dutybtn').textContent = '当番を自動で決める';
     });
   };
+  api({ what: 'dutylist', pass: PASS }).then(d => { if (d.list) dutyListRender(d.list); }).catch(() => {});
 }
 function dutyListRender(list) {
   const el = $('dutylist'); if (!el) return;
-  const rows = (list || []).filter(r => r.needA || r.needN).map(r => {
+  const rows = (list || []).filter(r => r.needA || r.needN || r.needX).map(r => {
     const cell = (need, dec, hope, team) => {
       if (!need) return '<span style="color:#999">不要</span>';
       if (dec) return '<b>' + esc(dec) + '</b>';
@@ -197,16 +198,24 @@ function dutyListRender(list) {
         '<div style="display:flex;gap:4px;margin-top:4px"><input type="text" placeholder="名前" id="dn_' + r.d + team + '" style="flex:1;padding:7px;font-size:14px">' +
         '<button class="btn" style="padding:7px 12px;font-size:13px" onclick="dutySet(' + r.d + ',\'' + team + '\')">決める</button></div>';
     };
+    const extra = r.needX ?
+      '<div style="margin-top:6px">追加当番' + (r.decX ? '：<b>' + esc(r.label || '追加') + ' ' + esc(r.decX) + '</b>' : '：<span style="color:#c0392b;font-weight:700">未定</span>') +
+      '<div style="font-size:11px;color:#777">備考：' + esc(r.memo || '') + '</div>' +
+      '<div style="display:flex;gap:4px;margin-top:4px"><input type="text" placeholder="ラベル 例：6年練習" id="dl_' + r.d + '" value="' + esc(r.label || '') + '" style="flex:1;padding:7px;font-size:14px">' +
+      '<input type="text" placeholder="名前" id="dn_' + r.d + 'X" value="' + esc(r.decX || '') + '" style="flex:1;padding:7px;font-size:14px">' +
+      '<button class="btn" style="padding:7px 12px;font-size:13px" onclick="dutySet(' + r.d + ',\'X\')">' + (r.decX ? '直す' : '決める') + '</button></div></div>' : '';
     return '<div style="border-top:1px solid #eee;padding:8px 0;font-size:14px"><b>' + r.d + '日</b>' +
       '<div style="display:flex;gap:12px"><div style="flex:1">A：' + cell(r.needA, r.decA, r.hopeA, 'A') + '</div>' +
-      '<div style="flex:1">NEXT：' + cell(r.needN, r.decN, r.hopeN, 'N') + '</div></div></div>';
+      '<div style="flex:1">NEXT：' + cell(r.needN, r.decN, r.hopeN, 'N') + '</div></div>' + extra + '</div>';
   }).join('');
   el.innerHTML = rows || '<p class="help">当番が必要な日がありません。</p>';
 }
 function dutySet(d, team) {
   const name = document.getElementById('dn_' + d + team).value.trim();
   if (!name) { toast('名前を入れてください'); return; }
-  api({ what: 'dutysetdecided', pass: PASS, d: d, team: team, name: name }).then(r => {
+  const label = team === 'X' ? document.getElementById('dl_' + d).value.trim() : '';
+  if (team === 'X' && !label) { toast('ラベルを入れてください（例：6年練習）'); return; }
+  api({ what: 'dutysetdecided', pass: PASS, d: d, team: team, name: name, label: label }).then(r => {
     toast(d + '日の当番を決めました'); dutyListRender(r.list);
   }).catch(e => toast('エラー：' + (e.message || e)));
 }
@@ -302,7 +311,7 @@ function renderTable() {
       return '<tr><td' + g('gy') + '><b>' + d.d + '</b></td><td' + g('gy') + '>' + esc(d.w) + (d.hol ? '祝' : '') + '</td>' +
       '<td' + g('bl') + '>' + cell(d.fa) + '</td><td' + g('bl') + '>' + esc(d.ad || '') + '</td>' +
       '<td' + g('gr') + '>' + cell(d.fn) + '</td><td' + g('gr') + '>' + esc(d.nd || '') + '</td>' +
-      '<td' + g('gy') + '>' + esc(d.memo || '') + '</td></tr>'; }).join('') +
+      '<td' + g('gy') + '>' + esc(d.memo || '') + (d.xd ? '<br>' + esc(d.xlabel || '追加') + '当番：' + esc(d.xd) : '') + '</td></tr>'; }).join('') +
     '</table><p class="help" style="margin-top:8px">「表を画像で保存」を押すと、保護者向けと同じ1枚の画像になります。</p></div>';
 }
 function render() {
@@ -463,7 +472,7 @@ function loadLogo() { return new Promise(res => { const im = new Image(); im.onl
 async function openImage() {
   if (!D) return;
   const ym = D.title.match(/(\d+)年(\d+)月/);
-  const M = { y: ym ? ym[1] : '', m: ym ? ym[2] : '', days: D.days.map(d => ({ d: d.d, w: d.w, a: d.fa, ad: d.ad, n: d.fn, nd: d.nd, memo: d.memo, hol: d.hol })) };
+  const M = { y: ym ? ym[1] : '', m: ym ? ym[2] : '', days: D.days.map(d => ({ d: d.d, w: d.w, a: d.fa, ad: d.ad, n: d.fn, nd: d.nd, memo: (d.memo || '') + (d.xd ? '\n' + (d.xlabel || '追加') + '当番：' + d.xd : ''), hol: d.hol })) };
   let cv;
   const logo = await loadLogo();
   try { cv = buildImage(M, logo); } catch (e) { alert('画像を作れませんでした。'); return; }
