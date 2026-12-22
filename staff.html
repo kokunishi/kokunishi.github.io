@@ -36,7 +36,7 @@
 <script src="common.js?v=3"></script>
 <script>
 
-var PAGE_VER = '20261222c';
+var PAGE_VER = '20261222d';
 (function () { try { fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VER = '([^']+)'/);
   if (m && m[1] !== PAGE_VER && location.search.indexOf('v=' + m[1]) < 0) location.replace(location.pathname + '?v=' + m[1]);
@@ -48,7 +48,7 @@ try { NAME = localStorage.getItem('kokunishi_staff') || ''; } catch (e) {}
 
 function normVals(v) {
   var out = [];
-  for (var i = 0; i < NDAYS; i++) { var x = v && v[i] != null ? String(v[i]) : ''; out.push(x === 'A' || x === 'N' || x === '審' || x === '×' ? x : ''); }
+  for (var i = 0; i < NDAYS; i++) { var x = v && v[i] != null ? String(v[i]) : ''; var m = x.match(/^([AN×審])(?::(.{0,40}))?$/); out.push(m ? m[1] + (m[2] ? ':' + m[2].replace(/,/g, '、') : '') : ''); }
   return out;
 }
 function fillNames(names) {
@@ -146,13 +146,15 @@ $('list').addEventListener('click', function (e) {
   if (!fresh) { toast('最新を確認しています。少し待ってください'); return; }
   if (saving) return;
   var i = Number(b.dataset.i), v = b.dataset.v;
-  var cm = (VALS[i] || '').slice(2); VALS[i] = ((VALS[i] || '').charAt(0) === v) ? '' : v + (cm ? ':' + cm : '');
+  var inp = document.querySelector('input.cmt[data-i="' + i + '"]');
+  var cm = (VALS[i] || '').slice(2) || (inp ? inp.value.trim().replace(/,/g, '、').slice(0, 40) : '');
+  VALS[i] = ((VALS[i] || '').charAt(0) === v) ? '' : v + (cm ? ':' + cm : '');
   dirty = true; render();
 });
 $('list').addEventListener('input', function (e) {
   var inp = e.target.closest('input.cmt'); if (!inp || !VALS) return;
   var i = Number(inp.dataset.i), base = (VALS[i] || '').charAt(0);
-  if (!base) { toast('先にAかNEXTを選んでください'); return; }
+  if (!base) return; // 先にコメントを書いた場合は、A/NEXTを押したときに拾う
   VALS[i] = base + (inp.value.trim() ? ':' + inp.value.trim().replace(/,/g, '、').slice(0, 40) : '');
   dirty = true; summary();
 });
