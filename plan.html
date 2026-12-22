@@ -101,7 +101,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-var PAGE_VER = '20261223b';
+var PAGE_VER = '20261223e';
 (function () {
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -173,8 +173,10 @@ function dutyRender() {
   const box = $('dutybox');
   if (!D || !D.isNext) { box.innerHTML = ''; return; }
   box.innerHTML = '<div class="card"><b>来月の当番を決める</b>' +
-    '<p class="help" style="margin:6px 0">集まった当番希望から、回数が少ない人を選んで自動で決めます。手で決めた分は変わりません。備考に時間がある日は、追加当番（例：6年練習）を手で決められます。</p>' +
-    '<button class="btn" id="dutybtn">当番を自動で決める</button><div id="dutylist" style="margin-top:10px"></div></div>';
+    '<p class="help" style="margin:6px 0">集まった当番希望から、回数が少ない人を選んで自動で決めます。手で決めた分は変わりません。3つに分かれる日は、各日の「3カテゴリーにする」で追加当番（例：6年練習）の枠が出ます。備考に時間や「時間未定」がある日は、最初から枠が出ています。</p>' +
+    '<button class="btn" id="dutybtn">当番を自動で決める</button>' +
+    '<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;font-weight:700"><input type="checkbox" id="cat3all" style="width:22px;height:22px">この月は全部3カテゴリー（練習がある日全部に追加当番）</label>' +
+    '<div id="dutylist" style="margin-top:10px"></div></div>';
   $('dutybtn').onclick = () => {
     if (!confirm('来月の当番を、希望をもとに自動で決めますか？')) return;
     $('dutybtn').disabled = true; $('dutybtn').textContent = '決めています…';
@@ -185,10 +187,37 @@ function dutyRender() {
       $('dutybtn').disabled = false; $('dutybtn').textContent = '当番を自動で決める';
     });
   };
+  $('cat3all').onchange = e => dutyCat3All(e.target.checked);
   api({ what: 'dutylist', pass: PASS }).then(d => { if (d.list) dutyListRender(d.list); }).catch(() => {});
 }
+function dutyCat3(d, on) {
+  const decX = ((DUTYLIST || []).find(r => r.d === d) || {}).decX || '';
+  if (!on && !confirm(d + '日を2カテゴリーに戻しますか？' + (decX ? '\n追加当番「' + decX + '」も消えます。' : ''))) return;
+  api({ what: 'dutycat3', pass: PASS, d: d, on: on ? '1' : '0' }).then(r => {
+    toast(d + '日を' + (on ? '3カテゴリーにしました' : '2カテゴリーに戻しました')); dutyListRender(r.list);
+  }).catch(e => toast('エラー：' + (e.message || e)));
+}
+function dutyCat3All(on) {
+  const send = force => api({ what: 'dutycat3all', pass: PASS, on: on ? '1' : '0', force: force ? '1' : '0' }).then(r => {
+    if (r.needConfirm && r.needConfirm.length) {
+      if (confirm(r.needConfirm.join('日・') + '日は追加当番が決まっています。消して全部2カテゴリーに戻しますか？')) return send(true);
+      dutyListRender(r.list); return;
+    }
+    toast(on ? '練習がある日全部を3カテゴリーにしました' : '全部2カテゴリーに戻しました'); dutyListRender(r.list);
+  }).catch(e => toast('エラー：' + (e.message || e)));
+  if (on && !confirm('練習がある日全部に、追加当番（6年練習）の枠を出しますか？')) { dutyListRender(DUTYLIST); return; }
+  send(false);
+}
+let DUTYLIST = [];
 function dutyListRender(list) {
+  DUTYLIST = list || [];
   const el = $('dutylist'); if (!el) return;
+  const practice = DUTYLIST.filter(r => r.needA || r.needN);
+  const all = $('cat3all'); if (all) all.checked = practice.length > 0 && practice.every(r => r.needX);
+  const cnt = {};
+  (list || []).forEach(r => [r.decA, r.decN, r.decX].forEach(n => { if (n) cnt[n] = (cnt[n] || 0) + 1; }));
+  const cntHtml = '<div style="background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:10px;margin-bottom:10px"><b>この月の当番回数（係だけ）</b><div style="margin-top:6px;font-size:14px;line-height:1.9">' +
+    (Object.keys(cnt).length ? Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(n => esc(n) + ' ' + cnt[n] + '回').join('　') : 'まだ決まっていません') + '</div></div>';
   const rows = (list || []).filter(r => r.needA || r.needN || r.needX).map(r => {
     const cell = (need, dec, hope, team) => {
       if (!need) return '<span style="color:#999">不要</span>';
@@ -201,14 +230,15 @@ function dutyListRender(list) {
     const extra = r.needX ?
       '<div style="margin-top:6px">追加当番' + (r.decX ? '：<b>' + esc(r.label || '追加') + ' ' + esc(r.decX) + '</b>' : '：<span style="color:#c0392b;font-weight:700">未定</span>') +
       '<div style="font-size:11px;color:#777">備考：' + esc(r.memo || '') + '</div>' +
-      '<div style="display:flex;gap:4px;margin-top:4px"><input type="text" placeholder="ラベル 例：6年練習" id="dl_' + r.d + '" value="' + esc(r.label || '') + '" style="flex:1;padding:7px;font-size:14px">' +
+      '<div style="display:flex;gap:4px;margin-top:4px"><input type="text" placeholder="ラベル 例：6年練習" id="dl_' + r.d + '" value="' + esc(r.label || '6年練習') + '" style="flex:1;padding:7px;font-size:14px">' +
       '<input type="text" placeholder="名前" id="dn_' + r.d + 'X" value="' + esc(r.decX || '') + '" style="flex:1;padding:7px;font-size:14px">' +
       '<button class="btn" style="padding:7px 12px;font-size:13px" onclick="dutySet(' + r.d + ',\'X\')">' + (r.decX ? '直す' : '決める') + '</button></div></div>' : '';
-    return '<div style="border-top:1px solid #eee;padding:8px 0;font-size:14px"><b>' + r.d + '日</b>' +
+    const toggle = '<button class="btn" style="padding:5px 10px;font-size:12px;margin-left:8px;background:' + (r.needX ? '#eee;color:#333' : '#111') + '" onclick="dutyCat3(' + r.d + ',' + (r.needX ? 'false' : 'true') + ')">' + (r.needX ? '2カテゴリーに戻す' : '3カテゴリーにする') + '</button>';
+    return '<div style="border-top:1px solid #eee;padding:8px 0;font-size:14px"><b>' + r.d + '日</b>' + toggle +
       '<div style="display:flex;gap:12px"><div style="flex:1">A：' + cell(r.needA, r.decA, r.hopeA, 'A') + '</div>' +
       '<div style="flex:1">NEXT：' + cell(r.needN, r.decN, r.hopeN, 'N') + '</div></div>' + extra + '</div>';
   }).join('');
-  el.innerHTML = rows || '<p class="help">当番が必要な日がありません。</p>';
+  el.innerHTML = cntHtml + (rows || '<p class="help">当番が必要な日がありません。</p>');
 }
 function dutySet(d, team) {
   const name = document.getElementById('dn_' + d + team).value.trim();
