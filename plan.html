@@ -59,8 +59,10 @@
   .notify .line { background:#06c755; color:#fff; } .notify .cp { background:#f6f6f4; color:#1d1d1b; border:1px solid #e3e1db; } .notify .x { flex:0 0 64px; background:#fff; color:#77756f; border:1px solid #e3e1db; }
   .tblwrap { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; }
   .tblwrap h2 { margin:0 0 8px; font-size:16px; text-align:center; }
-  table.plan { width:100%; border-collapse:collapse; font-size:12px; }
-  table.plan th, table.plan td { border:1px solid var(--line); padding:3px 5px; text-align:left; vertical-align:top; }
+  table.plan { width:100%; border-collapse:collapse; font-size:11px; }
+  table.plan th, table.plan td { border:1px solid #999; padding:2px 3px; text-align:center; vertical-align:middle; line-height:1.25; }
+  table.plan td.bl{background:#e3eefa} table.plan td.gr{background:#e4f2df} table.plan td.gy{background:#eee}
+  @media print { header,.tabs,.viewbtn,#pubbox,#dutybox,#monthbox,.help{display:none!important} main{max-width:none;padding:0} .tblwrap{border:0;padding:0} @page{size:A4 landscape;margin:8mm} }
   table.plan th { background:#1d1d1b; color:#fff; font-size:11px; }
   table.plan td.dt { white-space:nowrap; font-weight:700; width:52px; }
   table.plan tr.we td { background:var(--we); }
@@ -94,7 +96,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-var PAGE_VER = '20261222a';
+var PAGE_VER = '20261222b';
 (function () {
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -286,11 +288,17 @@ function build(t) {
 }
 
 function renderTable() {
-  $('list').innerHTML = '<div class="tblwrap"><h2>' + esc(D.title) + ' 予定表</h2><table class="plan">' +
-    '<tr><th>日付</th><th>A</th><th>NEXT</th></tr>' +
-    D.days.map(d => '<tr' + ((d.w === '土' || d.w === '日' || d.hol) ? ' class="we"' : '') + '><td class="dt">' + d.m + '/' + d.d + '（' + esc(d.w) + (d.hol ? '祝' : '') + '）</td>' +
-      '<td>' + esc(d.fa || '―') + '</td><td>' + esc(d.fn || '―') + (d.memo ? '<div class="memo">' + esc(d.memo) + '</div>' : '') + '</td></tr>').join('') +
-    '</table></div>';
+  const cell = v => esc(v || '').replace(/(\d{1,2}：\d{2}(?:〜\d{1,2}：\d{2})?)/g, '<br>$1');
+  $('list').innerHTML = '<div class="tblwrap"><h2>国西Monsters ' + esc(D.title) + ' 予定表</h2><table class="plan">' +
+    '<colgroup><col style="width:6%"><col style="width:6%"><col style="width:25%"><col style="width:11%"><col style="width:25%"><col style="width:11%"><col style="width:16%"></colgroup>' +
+    '<tr><th></th><th>曜</th><th>A</th><th>当番</th><th>NEXT/Second</th><th>当番</th><th>備考</th></tr>' +
+    D.days.map(d => { const we = (d.w === '土' || d.w === '日' || d.hol);
+      const g = c => we ? ' class="' + c + '"' : '';
+      return '<tr><td' + g('gy') + '><b>' + d.d + '</b></td><td' + g('gy') + '>' + esc(d.w) + (d.hol ? '祝' : '') + '</td>' +
+      '<td' + g('bl') + '>' + cell(d.fa) + '</td><td' + g('bl') + '>' + esc(d.ad || '') + '</td>' +
+      '<td' + g('gr') + '>' + cell(d.fn) + '</td><td' + g('gr') + '>' + esc(d.nd || '') + '</td>' +
+      '<td' + g('gy') + '>' + esc(d.memo || '') + '</td></tr>'; }).join('') +
+    '</table><p class="help" style="margin-top:8px">スマホを横にすると1画面に収まります。スクショはこの表全体で1枚になります。</p></div>';
 }
 function render() {
   if (TABLE) { renderTable(); return; }
