@@ -24,7 +24,7 @@
 <div class="toast" id="toast"></div>
 <script src="common.js?v=3"></script>
 <script>
-var PAGE_VER = '20261222c';
+var PAGE_VER = '20261222e';
 (function () { try { fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VER = '([^']+)'/);
   if (m && m[1] !== PAGE_VER && location.search.indexOf('v=' + m[1]) < 0) location.replace(location.pathname + '?v=' + m[1]);
@@ -64,7 +64,7 @@ function card(d) {
   var we = d.w === '土' || d.w === '日';
   return '<div class="day' + (we ? ' we' : '') + '"><div class="dh">' + d.m + '/' + d.d + '（' + esc(d.w) + '）</div>' +
     plan('a', 'A', d.a || '―') + plan('n', 'NEXT', d.n || '―') +
-    '<div class="who">' + line('A', 'a', d.A) + line('NEXT', 'n', d.N) + ((d.C && d.C.length) ? '<div class="g"><span class="t r">コメント</span><span class="nm">' + d.C.map(esc).join('<br>') + '</span></div>' : '') + line('未入力', 'u', d.U) + '</div></div>';
+    '<div class="who">' + line('A', 'a', d.A) + line('NEXT', 'n', d.N) + line('不参加', 'u', d.X) + ((d.C && d.C.length) ? '<div class="g"><span class="t r">コメント</span><span class="nm">' + d.C.map(esc).join('<br>') + '</span></div>' : '') + line('未入力', 'u', d.U) + '</div></div>';
 }
 boot('kokunishi_staffview_cache', 'staffview');
 

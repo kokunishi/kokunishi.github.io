@@ -24,7 +24,7 @@
     <label for="who">お名前を選んでください</label>
     <select id="who" disabled><option value="">読み込み中…</option></select>
   </div>
-  <p class="help">参加できる日を、日ごとに「A」か「NEXT」か選んでください。もう一度押すと取り消せます。締切はありません。予定がわかった時点で、いつでも入力・変更してください。コメントは任意です（例：途中から行けます）。最後に「保存する」を押すと完了です。</p>
+  <p class="help">日ごとに「A」「NEXT」「不参加」のどれかを選んでください。行けない日は「不参加」を押してください（未入力のままだと、まだ決まっていない扱いになります）。もう一度押すと取り消せます。締切はありません。予定がわかった時点で、いつでも入力・変更してください。コメントは任意です（例：途中から行けます）。最後に「保存する」を押すと完了です。</p>
   <div id="list"><div class="msg">読み込み中…</div></div>
   <p class="st" id="st"></p>
 </main>
@@ -36,7 +36,7 @@
 <script src="common.js?v=3"></script>
 <script>
 
-var PAGE_VER = '20261222d';
+var PAGE_VER = '20261222e';
 (function () { try { fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
   var m = t.match(/PAGE_VER = '([^']+)'/);
   if (m && m[1] !== PAGE_VER && location.search.indexOf('v=' + m[1]) < 0) location.replace(location.pathname + '?v=' + m[1]);
@@ -131,14 +131,14 @@ function render() {
     return '<div class="day' + we + '"><div class="dh"><span>' + d.m + '/' + d.d + '（' + esc(d.w) + (d.hol ? '・祝' : '') + '）</span>' +
       (d.memo ? '<small>' + esc(d.memo) + '</small>' : '') + '</div>' +
       line('a', 'A', d.a, '') + line('n', 'NEXT', d.n, '') +
-      '<div class="schips">' + chip(d.i, 'A', 'A', 'a') + chip(d.i, 'N', 'NEXT', 'n') + '</div><input class="cmt" data-i="' + d.i + '" placeholder="コメント（任意）例：途中から行けます" value="' + esc((VALS[d.i] || '').slice(2)) + '" style="width:100%;box-sizing:border-box;margin-top:8px;padding:9px;border-radius:9px;border:1px solid #ddd;font-size:14px"></div>';
+      '<div class="schips">' + chip(d.i, 'A', 'A', 'a') + chip(d.i, 'N', 'NEXT', 'n') + chip(d.i, '×', '不参加', 'x') + '</div><input class="cmt" data-i="' + d.i + '" placeholder="コメント（任意）例：途中から行けます" value="' + esc((VALS[d.i] || '').slice(2)) + '" style="width:100%;box-sizing:border-box;margin-top:8px;padding:9px;border-radius:9px;border:1px solid #ddd;font-size:14px"></div>';
   }).join('');
   summary();
 }
 function summary() {
   if (!DATA || !VALS) { $('sum').textContent = '名前を選ぶと入力できます'; $('save').disabled = true; return; }
   var c = function (k) { return DATA.days.filter(function (d) { return (VALS[d.i] || '').charAt(0) === k; }).length; };
-  $('sum').textContent = 'A ' + c('A') + '日・NEXT ' + c('N') + '日' + (dirty ? '（未保存）' : '');
+  $('sum').textContent = 'A ' + c('A') + '日・NEXT ' + c('N') + '日・不参加 ' + c('×') + '日' + (dirty ? '（未保存）' : '');
   $('save').disabled = !dirty || !fresh || saving;
 }
 $('list').addEventListener('click', function (e) {
