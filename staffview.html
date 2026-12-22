@@ -24,6 +24,11 @@
 <div class="toast" id="toast"></div>
 <script src="common.js?v=3"></script>
 <script>
+var PAGE_VER = '20261222c';
+(function () { try { fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+  var m = t.match(/PAGE_VER = '([^']+)'/);
+  if (m && m[1] !== PAGE_VER && location.search.indexOf('v=' + m[1]) < 0) location.replace(location.pathname + '?v=' + m[1]);
+}).catch(function () {}); } catch (e) {} })();
 nav('staffview');
 var CUR = 0, DATA = null;
 function msgv(t) { $('list').innerHTML = '<div class="msg">' + t + '</div>'; }
