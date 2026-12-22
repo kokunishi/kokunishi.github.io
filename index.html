@@ -15,10 +15,6 @@
 <h1>予定表</h1><p id="sub">読み込み中…</p></header>
 <nav id="nav"></nav>
 <main>
-  <a id="dutybanner" href="duty.html" style="display:block;text-decoration:none;background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 8px 22px rgba(0,0,0,.35)">
-    <span style="display:block;font-size:22px;font-weight:900;line-height:1.35">当番希望、まだの方は<br>入れてください！</span>
-    <span id="dutybanner-sub" style="display:block;font-size:14px;font-weight:700;margin-top:6px">来月分のお当番希望を集めています。ここをタップして入れてください →</span>
-  </a>
   <div id="bd"></div>
   <div class="tabs" id="tabs"></div>
   <div class="vbar">
@@ -42,9 +38,6 @@ const KEY = 'kokunishi_sched_v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let DATA = null, CUR = -1, fresh = false;
-fetch(GAS + '?mode=api&what=duty&which=1&t=' + Date.now()).then(r => r.json()).then(d => {
-  if (d && d.title) $('dutybanner-sub').textContent = d.title + '分のお当番希望を集めています。ここをタップして入れてください →';
-}).catch(() => {});
 let VIEW = 'list';
 try { VIEW = localStorage.getItem('kokunishi_sched_view') === 'table' ? 'table' : 'list'; } catch (e) {}
 
