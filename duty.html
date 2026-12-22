@@ -19,6 +19,7 @@
   <div style="background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 8px 22px rgba(0,0,0,.35)">
     <span style="display:block;font-size:22px;font-weight:900;line-height:1.35">当番希望、まだの方は<br>入れてください！</span>
     <span style="display:block;font-size:14px;font-weight:700;margin-top:6px">お名前を選んで、入れる日の「入る」を押して、最後に「保存する」で完了です。</span>
+    <span id="notyet" style="display:block;font-size:14px;font-weight:700;margin-top:8px;line-height:1.6"></span>
   </div>
   <div class="pick">
     <label for="who">お名前を選んでください</label>
@@ -50,7 +51,10 @@ function fillNames(names) {
     names.map(function (n) { return '<option' + (n === NAME ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
   $('who').disabled = false;
 }
-function setSub() { $('sub').textContent = DATA.title + '分の当番希望（来月）　' + DATA.days.length + '日分'; }
+function setSub() { $('sub').textContent = DATA.title + '分の当番希望（来月）　' + DATA.days.length + '日分';
+  var entered = {}; DATA.days.forEach(function (d) { (d.hopeA || []).concat(d.hopeN || []).forEach(function (n) { entered[n] = 1; }); });
+  var notyet = (DATA.names || []).filter(function (n) { return !entered[n]; });
+  $('notyet').textContent = notyet.length ? 'まだの方：' + notyet.join('・') + 'さん' : '全員入っています。ありがとうございます！'; }
 function msg(t) { $('list').innerHTML = '<div class="msg">' + t + '</div>'; }
 function keepCache() {
   if (!DATA) return;
