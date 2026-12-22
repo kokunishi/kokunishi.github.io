@@ -54,7 +54,7 @@ function fillNames(names) {
 function setSub() { $('sub').textContent = DATA.title + '分の当番希望（来月）　' + DATA.days.length + '日分';
   var entered = {}; DATA.days.forEach(function (d) { (d.hopeA || []).concat(d.hopeN || []).forEach(function (n) { entered[n] = 1; }); });
   var notyet = (DATA.names || []).filter(function (n) { return !entered[n]; });
-  $('notyet').textContent = notyet.length ? 'まだの方：' + notyet.join('・') + 'さん' : '全員入っています。ありがとうございます！'; }
+  $('notyet').textContent = notyet.length ? 'まだの方：' + notyet.map(function (n) { return n + 'さん'; }).join('・') : '全員入っています。ありがとうございます！'; }
 function msg(t) { $('list').innerHTML = '<div class="msg">' + t + '</div>'; }
 function keepCache() {
   if (!DATA) return;
