@@ -15,6 +15,7 @@
 <h1>スタッフ可否</h1><p id="sub">読み込み中…</p></header>
 <nav id="nav"></nav>
 <main>
+  <a href="staffview.html" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000;font-weight:900;font-size:17px;border-radius:14px;padding:15px;margin-bottom:14px">みんなの入力結果を見る →</a>
   <div id="mtabs" style="display:flex;gap:6px;margin-bottom:12px">
     <button id="tab0" style="flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #e3e1db;background:#070707;color:#fff;font-weight:700;font-size:15px">今月</button>
     <button id="tab1" style="flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #e3e1db;background:#fff;color:#777;font-weight:700;font-size:15px">来月</button>
@@ -23,7 +24,7 @@
     <label for="who">お名前を選んでください</label>
     <select id="who" disabled><option value="">読み込み中…</option></select>
   </div>
-  <p class="help">参加できる日を、日ごとに「A」「NEXT」「審判」「×（不可）」のどれか1つ選んでください。もう一度押すと取り消せます。締切はありません。予定がわかった時点で、いつでも入力・変更してください。最後に「保存する」を押すと完了です。</p>
+  <p class="help">参加できる日を、日ごとに「A」か「NEXT」か選んでください。もう一度押すと取り消せます。締切はありません。予定がわかった時点で、いつでも入力・変更してください。コメントは任意です（例：途中から行けます）。最後に「保存する」を押すと完了です。</p>
   <div id="list"><div class="msg">読み込み中…</div></div>
   <p class="st" id="st"></p>
 </main>
@@ -115,7 +116,7 @@ function line(cls, label, plan, btn) {
   return '<div class="row"><span class="tag ' + cls + '">' + label + '</span><span class="plan' + (off ? ' off' : '') + '">' + esc(p) + '</span>' + btn + '</div>';
 }
 function chip(i, val, text, cls) {
-  return '<button class="opt ' + cls + (VALS[i] === val ? ' on' : '') + '" data-i="' + i + '" data-v="' + val + '">' + text + '</button>';
+  return '<button class="opt ' + cls + ((VALS[i] || '').charAt(0) === val ? ' on' : '') + '" data-i="' + i + '" data-v="' + val + '">' + text + '</button>';
 }
 function render() {
   if (!DATA || !VALS) return;
@@ -125,14 +126,14 @@ function render() {
     return '<div class="day' + we + '"><div class="dh"><span>' + d.m + '/' + d.d + '（' + esc(d.w) + (d.hol ? '・祝' : '') + '）</span>' +
       (d.memo ? '<small>' + esc(d.memo) + '</small>' : '') + '</div>' +
       line('a', 'A', d.a, '') + line('n', 'NEXT', d.n, '') +
-      '<div class="schips">' + chip(d.i, 'A', 'A', 'a') + chip(d.i, 'N', 'NEXT', 'n') + chip(d.i, '審', '審判', 'r') + chip(d.i, '×', '×', 'x') + '</div></div>';
+      '<div class="schips">' + chip(d.i, 'A', 'A', 'a') + chip(d.i, 'N', 'NEXT', 'n') + '</div><input class="cmt" data-i="' + d.i + '" placeholder="コメント（任意）例：途中から行けます" value="' + esc((VALS[d.i] || '').slice(2)) + '" style="width:100%;box-sizing:border-box;margin-top:8px;padding:9px;border-radius:9px;border:1px solid #ddd;font-size:14px"></div>';
   }).join('');
   summary();
 }
 function summary() {
   if (!DATA || !VALS) { $('sum').textContent = '名前を選ぶと入力できます'; $('save').disabled = true; return; }
-  var c = function (k) { return DATA.days.filter(function (d) { return VALS[d.i] === k; }).length; };
-  $('sum').textContent = 'A ' + c('A') + '日・NEXT ' + c('N') + '日・審判 ' + c('審') + '日' + (dirty ? '（未保存）' : '');
+  var c = function (k) { return DATA.days.filter(function (d) { return (VALS[d.i] || '').charAt(0) === k; }).length; };
+  $('sum').textContent = 'A ' + c('A') + '日・NEXT ' + c('N') + '日' + (dirty ? '（未保存）' : '');
   $('save').disabled = !dirty || !fresh || saving;
 }
 $('list').addEventListener('click', function (e) {
@@ -140,8 +141,15 @@ $('list').addEventListener('click', function (e) {
   if (!fresh) { toast('最新を確認しています。少し待ってください'); return; }
   if (saving) return;
   var i = Number(b.dataset.i), v = b.dataset.v;
-  VALS[i] = (VALS[i] === v) ? '' : v;
+  var cm = (VALS[i] || '').slice(2); VALS[i] = ((VALS[i] || '').charAt(0) === v) ? '' : v + (cm ? ':' + cm : '');
   dirty = true; render();
+});
+$('list').addEventListener('input', function (e) {
+  var inp = e.target.closest('input.cmt'); if (!inp || !VALS) return;
+  var i = Number(inp.dataset.i), base = (VALS[i] || '').charAt(0);
+  if (!base) { toast('先にAかNEXTを選んでください'); return; }
+  VALS[i] = base + (inp.value.trim() ? ':' + inp.value.trim().replace(/,/g, '、').slice(0, 40) : '');
+  dirty = true; summary();
 });
 $('save').addEventListener('click', function () {
   if (!NAME || !VALS || saving) return;
