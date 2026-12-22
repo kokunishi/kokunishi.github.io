@@ -101,7 +101,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-var PAGE_VER = '20261223e';
+var PAGE_VER = '20261223f';
 (function () {
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -221,7 +221,10 @@ function dutyListRender(list) {
   const rows = (list || []).filter(r => r.needA || r.needN || r.needX).map(r => {
     const cell = (need, dec, hope, team) => {
       if (!need) return '<span style="color:#999">不要</span>';
-      if (dec) return '<b>' + esc(dec) + '</b>';
+      if (dec) return '<b>' + esc(dec) + '</b>' +
+        (hope ? '<div style="font-size:11px;color:#777">希望：' + esc(hope) + '</div>' : '<div style="font-size:11px;color:#777">希望者なし</div>') +
+        '<div style="display:flex;gap:4px;margin-top:4px"><input type="text" placeholder="名前" id="dn_' + r.d + team + '" value="' + esc(dec) + '" style="flex:1;padding:7px;font-size:14px">' +
+        '<button class="btn" style="padding:7px 12px;font-size:13px" onclick="dutySet(' + r.d + ',\'' + team + '\')">直す</button></div>';
       return '<span style="color:#c0392b;font-weight:700">未定</span>' +
         (hope ? '<div style="font-size:11px;color:#777">希望：' + esc(hope) + '</div>' : '<div style="font-size:11px;color:#c0392b">希望者なし</div>') +
         '<div style="display:flex;gap:4px;margin-top:4px"><input type="text" placeholder="名前" id="dn_' + r.d + team + '" style="flex:1;padding:7px;font-size:14px">' +
