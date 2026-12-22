@@ -92,11 +92,16 @@
   <p class="help" id="note" style="display:none;color:#8a5a00">この月は当番まで決まった予定表です。ここで直すと「保存_○年○月」タブの予定表が書き換わります。当番を変えるときは、スプレッドシートの「保存_」タブで直してください。</p>
   <div id="list"></div>
 </main>
+<div id="ov" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;overflow:auto;padding:14px;box-sizing:border-box">
+  <div style="display:flex;gap:8px;margin-bottom:10px"><button id="ovsave" style="flex:1;background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:900">保存・共有</button><button id="ovclose" style="background:#222;color:#fff;border:1px solid #555;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:700">閉じる</button></div>
+  <p style="color:#ddd;font-size:13px;margin:0 0 10px">うまく保存できないときは、画像を長押しして「写真に追加」（Androidは「画像をダウンロード」）を選んでください。</p>
+  <img id="ovimg" alt="月間予定表" style="width:100%;display:block;border-radius:8px">
+</div>
 <div class="notify" id="notify" style="display:none"></div>
 <div class="toast" id="toast"></div>
 
 <script>
-var PAGE_VER = '20261222b';
+var PAGE_VER = '20261222d';
 (function () {
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -298,7 +303,7 @@ function renderTable() {
       '<td' + g('bl') + '>' + cell(d.fa) + '</td><td' + g('bl') + '>' + esc(d.ad || '') + '</td>' +
       '<td' + g('gr') + '>' + cell(d.fn) + '</td><td' + g('gr') + '>' + esc(d.nd || '') + '</td>' +
       '<td' + g('gy') + '>' + esc(d.memo || '') + '</td></tr>'; }).join('') +
-    '</table><p class="help" style="margin-top:8px">スマホを横にすると1画面に収まります。スクショはこの表全体で1枚になります。</p></div>';
+    '</table><p class="help" style="margin-top:8px">「表を画像で保存」を押すと、保護者向けと同じ1枚の画像になります。</p></div>';
 }
 function render() {
   if (TABLE) { renderTable(); return; }
@@ -379,6 +384,113 @@ $('list').addEventListener('input', e => {
   }
 });
 $('list').addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+// ===== 表を画像にする（canvasで描画）=====
+function wrapText(ctx, text, maxW) {
+  const lines = [];
+  String(text == null ? '' : text).split('\n').forEach(par => {
+    let cur = '';
+    for (const ch of par) {
+      if (cur && ctx.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; } else cur += ch;
+    }
+    lines.push(cur);
+  });
+  return lines;
+}
+function buildImage(M, logo) {
+  const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif';
+  const S = 2, PAD = 24, CW = [48, 48, 250, 90, 250, 90, 224], TW = 1000, W = TW + PAD * 2;
+  const FS = 20, LH = 26, MINH = 42, HH = 46, TITLE = 84;
+  const BL = '#b8d0ec', GR = '#c6e1ab', GY = '#cfcfcf';
+  const m = document.createElement('canvas').getContext('2d');
+  m.font = FS + 'px ' + FONT;
+  const rows = M.days.map(d => {
+    const cells = [String(d.d), d.w || '', d.a || '', d.ad || '', d.n || '', d.nd || '', d.memo || ''];
+    const lines = cells.map((t, i) => wrapText(m, t, CW[i] - 14));
+    const h = Math.max(MINH, Math.max.apply(null, lines.map(l => l.length)) * LH + 12);
+    return { lines: lines, h: h, we: d.w === '土' || d.w === '日' || !!d.hol };
+  });
+  m.font = '17px ' + FONT;
+  const notes = [];
+  ([]).forEach(t => wrapText(m, t, TW).forEach(l => notes.push(l)));
+  const NLH = 27, notesH = notes.length ? 18 + 36 + notes.length * NLH : 0;
+  const tableH = HH + rows.reduce((a, r) => a + r.h, 0);
+  const H = TITLE + tableH + notesH + PAD;
+
+  const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+  const x = c.getContext('2d'); x.scale(S, S);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#111';
+  x.font = 'bold 32px ' + FONT;
+  x.fillText('国西Monsters　' + M.y + '年' + M.m + '月予定表', W / 2, TITLE / 2 + 4);
+  if (logo) x.drawImage(logo, PAD + 4, 14, 60, 60);
+
+  const xs = [PAD]; CW.forEach((w, i) => xs.push(xs[i] + w));
+  let y = TITLE;
+  // 見出し
+  const hf = [null, null, BL, null, GR, null, null], ht = ['', '曜', 'A', '当番', 'NEXT/Second', '当番', '備考'];
+  ht.forEach((t, i) => {
+    if (hf[i]) { x.fillStyle = hf[i]; x.fillRect(xs[i], y, CW[i], HH); }
+    x.fillStyle = '#111'; x.font = 'bold 22px ' + FONT; x.fillText(t, xs[i] + CW[i] / 2, y + HH / 2);
+  });
+  const ys = [y]; y += HH; ys.push(y);
+  rows.forEach(r => {
+    const f = r.we ? [GY, GY, BL, BL, GR, GR, GY] : [null, null, null, null, null, null, null];
+    r.lines.forEach((ls, i) => {
+      if (f[i]) { x.fillStyle = f[i]; x.fillRect(xs[i], y, CW[i], r.h); }
+      x.fillStyle = '#111'; x.font = FS + 'px ' + FONT;
+      const top = y + r.h / 2 - (ls.length * LH) / 2 + LH / 2;
+      ls.forEach((l, k) => x.fillText(l, xs[i] + CW[i] / 2, top + k * LH));
+    });
+    y += r.h; ys.push(y);
+  });
+  // 罫線
+  x.strokeStyle = '#222'; x.lineWidth = 1.5;
+  ys.forEach(yy => { x.beginPath(); x.moveTo(xs[0], yy); x.lineTo(xs[7], yy); x.stroke(); });
+  xs.forEach(xx => { x.beginPath(); x.moveTo(xx, ys[0]); x.lineTo(xx, y); x.stroke(); });
+  x.lineWidth = 3.5; x.strokeRect(xs[0], ys[0], TW, y - ys[0]);
+  // お願いと注意点
+  if (notes.length) {
+    x.textAlign = 'left'; x.fillStyle = '#111';
+    x.font = 'bold 19px ' + FONT; x.fillText('≪お願いと注意点≫', PAD, y + 36);
+    x.font = '17px ' + FONT;
+    notes.forEach((l, i) => x.fillText(l, PAD, y + 36 + 34 + i * NLH - 8));
+  }
+  return c;
+}
+
+let IMG = null;
+function loadLogo() { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'mark_paper.png'; }); }
+async function openImage() {
+  if (!D) return;
+  const ym = D.title.match(/(\d+)年(\d+)月/);
+  const M = { y: ym ? ym[1] : '', m: ym ? ym[2] : '', days: D.days.map(d => ({ d: d.d, w: d.w, a: d.fa, ad: d.ad, n: d.fn, nd: d.nd, memo: d.memo, hol: d.hol })) };
+  let cv;
+  const logo = await loadLogo();
+  try { cv = buildImage(M, logo); } catch (e) { alert('画像を作れませんでした。'); return; }
+  cv.toBlob(b => {
+    if (!b) { alert('画像を作れませんでした。'); return; }
+    IMG = { blob: b, url: URL.createObjectURL(b), name: '国西Monsters_' + M.y + '年' + M.m + '月予定表.png' };
+    $('ovimg').src = IMG.url; $('ov').style.display = 'block'; $('ov').scrollTop = 0;
+  }, 'image/png');
+}
+function closeImage() {
+  $('ov').style.display = 'none'; $('ovimg').removeAttribute('src');
+  if (IMG) { URL.revokeObjectURL(IMG.url); IMG = null; }
+}
+async function saveImage() {
+  if (!IMG) return;
+  const file = new File([IMG.blob], IMG.name, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: IMG.name }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = IMG.url; a.download = IMG.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+$('ovclose').addEventListener('click', closeImage);
+$('ovsave').addEventListener('click', saveImage);
+document.addEventListener('click', function (e) { if (e.target && e.target.id === 'imgbtn') openImage(); });
 </script>
 </body>
 </html>
