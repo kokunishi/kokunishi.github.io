@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>国西Monsters 引き継ぎ（係用）</title>
+<link rel="icon" href="mark.png"><link rel="apple-touch-icon" href="icon.png">
+<style>body{margin:0;background:#101010;color:#f4f1e8;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:680px;margin:0 auto;padding:70px 16px 60px}h1{color:#ffce1f;font-size:25px}
+p.sub{color:#bbb;line-height:1.6;font-size:14px}
+button{width:100%;background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:900;margin:12px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:#1b1b1b;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px;line-height:1.8;font-size:14px;font-family:inherit}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#ffce1f;color:#121000;padding:10px 18px;border-radius:999px;font-weight:700;display:none}</style></head>
+<body><nav id="nav"></nav><main><h1>引き継ぎ（係用）</h1>
+<p class="sub">次の代の係や、チームのClaudeアカウントへ渡す引き継ぎ文です。下のボタンで全部コピーして、そのまま貼ってください。パスコードや鍵の値は含まれていません。</p>
+<button id="copy">引き継ぎ文を全部コピー</button>
+<pre id="text">あなたは「国西Monsters」（国分寺台西MBC男子、ミニバスケットボールチーム）の運営システムを引き継ぐ担当です。代表の本田圭さん（国西さん）の指示で、予定表・当番・配車・出欠・LINE BOTなどの仕組みを維持・変更できるようにしてください。まずこの内容を読み、作業前に現在の本番の状態を確認してから進めてください。
+
+## 全体像（3つの仕組み）
+1. スケジュール系：チームサイト（GitHub Pages）＋Google Apps Script（本体）＋スプレッドシート
+2. 公民館予約：LINE BOT（専用グループ）
+3. 試合申込系：LINE BOT（係グループ）＋Gmail→共有Googleカレンダー自動登録
+
+## アカウント・場所
+- 共有Googleアカウント：kokunishidanshi@gmail.com（係で共有。本人確認通知は他の係のスマホにも届くので、ログイン・本人確認が必要な作業は最小限にし、事前に国西さんへ伝える）
+- GitHub：kokunishi/kokunishi.github.io（公開リポジトリ）。サイト https://kokunishi.github.io/ 。ログインはGoogleログインで kokunishidanshi@gmail.com を選ぶ（パスワードサインイン不可）
+- スプレッドシート：「⭕️国西Monsters_予定表_叩き台」ID 1Per2rmfbObdLu8UFzme_5e5yEobo6P8BcluwhowxEXE
+- 本体Apps Script：スプレッドシート紐づけ型、プロジェクトID 1fUs5RubCadVSnLgKOf9z9FlzlZFbUgpkukmld08Jms5IjpxD0JztlkXy。本番は2026-12-23時点でv62（名簿管理追加。固定練習・パスコード設定は次の版で反映予定）。WebアプリURLは絶対に変えない：https://script.google.com/macros/s/AKfycbzWKxTzp-gFCTlm5i-hG02nMi_izvL6k5xKX6Kkl_a-sBGoyK1wJoWLtrCyrT1owAv1WA/exec
+- BOT Apps Script：プロジェクト https://script.google.com/home/projects/1_AnH9t2rmF80lsPlWPqDqDcXtOwW4LYhIGwPAJcYOQ-cdvUTU7JOXdNg/edit 。本番は2026-12-12時点でv42。デプロイID・URL不変：https://script.google.com/macros/s/AKfycbybUauHsdge5jxki9Lbn7iBMbdPoN3BSlRvmVKvctim9EuFd-9NgaCBPb73YE32EbX5PQ/exec
+- GCPプロジェクト「kokunishi-apps-script」（741366774128、課金なし、Apps Script API有効）。コード置き換えはAPI経由が可能
+- Gemini APIキー「Kokunishi AiOperator」は無料枠（課金なし）。サイト案内AI・対戦表マーカー・ノート読み取りが共用。キーやLINEトークンの値はこの文書に書いていない。Script Properties等に入っているので、値を聞いたり貼らせたりしない
+
+## サイトのページ
+- 保護者用：トップ（予定表・画像保存・誕生日コーナー）、出欠連絡 attend.html、当番希望 duty.html、配車希望 ride.html、当日出席簿 check.html（パスコードあり・スマホが覚える）、写真登録 photo.html（パスコードあり・登録任意）、誕生日写真 bdphoto.html
+- スタッフ：入力 staff.html（今月/来月、AかNEXTか不参加＋コメント任意。未入力は未定扱い）、結果 staffview.html（今月/来月）
+- 係用：officer.html（係ごとの入口。引き継ぎ時は担当係のページURLだけをその人に共有する。ページ上部に明記）、予定入力 plan.html（予定変更・来月公開・当番を自動で決める・表で見る／画像で保存）、配車管理 rideplan.html、出欠一覧 attendview.html、名簿管理 roster.html（保護者・スタッフ・選手の増減）、設定 settings.html（固定練習・出席簿/写真パスコード変更）、毎月の流れ flow.html、引き継ぎ handover.html、URLまとめ links.html
+- メニューは左上「メニュー」のサイドバー（common.js）。係用パスコードは入れない運用（国西さん決定）なので、係用URLは係以外に広めない
+- マニュアル固定URL：保護者用 https://kokunishi.github.io/parents-manual.pdf ／ 係用 https://kokunishi.github.io/officer-manual.pdf 。更新は同名ファイル差し替え（URL不変・配り直し不要）
+
+## 運用ルール（変えないでほしいこと）
+- 当番希望は来月分専用。毎月20日頃に来月予定表を公開＋募集、21〜22日調整、23日発表目安。希望はみんなに見える表示（他の人の希望を見て調整する人がいる）。配車希望もみんなの回答が見える。LINE運用をサイトへ移すときは「互いに見て調整できる」部分まで再現する
+- 出欠：基本は出席。欠席・遅刻・早退だけサイト入力し出席簿に反映。グループLINEへの個別欠席連絡は不要。ただし体調不良は今までどおり窓口の人へ必ず直接連絡し判断を受ける
+- 写真登録：新メンバー保護者が顔と名前を覚えるため・当番時に誰か分かるため。任意・家庭判断。強制に聞こえる言い方はしない
+- スタッフ入力はAかNEXTか不参加（審判なし）＋コメント任意。未入力は未定扱い
+- 配車：「後ろ○人」は他の子のみ（我が子は数えない）。兄弟は「乗る子」選択、係は対象日ごとに全員／Aだけ／NEXTだけ。未回答家庭の子は自動配車に入らないので「子を追加」で入れる
+- 予定変更のLINE書き出しは【予定表】で始まる文だけ（「予定変更」ではない）。確認→「はい」で反映
+- BOT：係グループに画像/PDF/Excelを送ると6択（①予定表に読み込む②マーカーのみ③ノートのみ④両方⑤何もしない⑥リマインド登録）。試合申込リマインドは締切10・7・3・1日前。公民館予約は専用グループ、リマインド10・5・1日前、引用返信「使う」「キャンセルした」で判別
+- 試合申込締切はGmailから共有カレンダーへ自動登録。対応後は係が予定を消すと完了扱い
+- 「次の月を始める」は月が替わってから。月中は止まるガードあり（誤操作復旧済み）。来月公開は「来月を公開する」ボタン
+
+## 変更するときの約束
+- 本番へ反映する前に国西さんの了承を得る。反映後は本番URLで実際に確認してから「できた」と言う（GitHub Pagesは反映まで数分かかることがある）
+- URLは変えない。ページは開くたび自動で最新になる仕組み（PAGE_VER）があるページは、編集時にPAGE_VERを上げる
+- スプレッドシートのタブ名・列は勝手に変えない。シートのタイムゾーンは太平洋時間のまま（表示は東京時間で正しい）
+- 資料は黄色＋白＋紺、実物ロゴ・実際の画面を使い、人の写真・イラストは入れない。スマホで読めるPDFで渡す。URLはタップできるリンクにする
+- ちゃんとした文章では文頭に「あと、」を使わない。名前のリストは一人一人に「さん」を付ける
+- 文面は宛先（運営内／保護者全体）を先に分け、内部事情を保護者向けに混ぜない。コピーして送れる完成文で渡す
+- 係・保護者に新しい書き方をお願いする前に、仕組み側で自然な操作を受け止められないか先に考える
+- 金額は公平さ最優先。確定分だけ載せ、未確定は未確定と明記。計算は根拠を示す
+- 子どものフルネーム・宿泊情報が入る資料はGitHub公開ではなくGoogleドライブのリンク共有
+
+## 現在の状態（2026-12-22時点）
+- 2027年1月予定表は保護者へ公開済み。当番希望は1月分を収集中（まだの方の名前がページに出る）。当番決定はplan.html来月タブのボタン、またはBOT「当番割り振り 来月」
+- 名簿管理・設定（固定練習／パスコード）・毎月の流れ・引き継ぎページは係用ページから開ける。固定練習は設定シート7〜13行目、隔週基準日B15、出席簿・写真パスコードは設定D19（値は文書に書かない）
+- 保護者向けチームサイト案内文は完成し送信前後（パスコードはLINEで別途伝える）
+- 未確認：Excel送信→④マーカー＋ノートの実機返却、公民館予約の引用返信テスト、LINE鍵の再発行
+- チームは選手37名。スタッフ8名（本田・相馬・ゆき・澤柳・鮎川・山本・早川コーチ、鈴木審判長）。保護者向け呼称は本田コーチ・相馬コーチ・裕季コーチ
+
+## 最初にやること
+1. この内容を読み、係用ページ https://kokunishi.github.io/officer.html と両マニュアルを開いて全体を把握する
+2. 変更依頼を受けたら、対象ページ・本体・BOTのどれかを切り分け、本番の現在の内容を確認してから直す
+3. 分からないことは推測で断定せず、国西さんに確認する
+</pre></main><div class="toast" id="toast">コピーしました</div>
+<script src="common.js?v=3"></script><script>nav('officer');
+document.getElementById('copy').addEventListener('click',function(){var t=document.getElementById('text').textContent;
+function done(){var e=document.getElementById('toast');e.style.display='block';setTimeout(function(){e.style.display='none'},1800)}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done);else prompt('コピーしてください',t);});</script>
+<script src="aiop.js?v=2"></script></body></html>
