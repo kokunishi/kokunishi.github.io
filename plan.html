@@ -84,6 +84,7 @@
   <div class="tabs" id="tabs" style="display:none"></div>
   <button class="btn ghost viewbtn" id="viewbtn" style="display:none">表で見る（コーチに見せる用）</button>
   <div id="pubbox"></div>
+  <div id="dutybox"></div>
   <div id="monthbox"></div>
   <p class="help" id="help" style="display:none">固定の練習（戸田小・国西小）は自動で入っています。<b>固定と違う日だけ</b>「変更」を押して入力してください。「固定どおり」を選ぶと元に戻ります。</p>
   <p class="help" id="note" style="display:none;color:#8a5a00">この月は当番まで決まった予定表です。ここで直すと「保存_○年○月」タブの予定表が書き換わります。当番を変えるときは、スプレッドシートの「保存_」タブで直してください。</p>
@@ -93,7 +94,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-var PAGE_VER = '20261212c';
+var PAGE_VER = '20261222a';
 (function () {
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
@@ -138,6 +139,7 @@ function applyData(d) {
     $('viewbtn').style.display = 'block';
     $('viewbtn').textContent = TABLE ? '入力画面に戻る' : '表で見る（コーチに見せる用）';
     pubRender();
+    dutyRender();
     monthRender();
     notifyRender();
     $('help').style.display = d.saved ? 'none' : 'block';
@@ -158,6 +160,48 @@ function load() {
     try { localStorage.setItem('kokunishi_plan_cache_' + (d.which || 0), JSON.stringify(d)); } catch (e) {}
     applyData(d);
   }).catch(e => { if (!cached) $('list').innerHTML = '<div class="msg">エラー：' + esc(e.message || e) + '</div>'; else $('sub').textContent = D.title + 'の予定（更新できませんでした）'; });
+}
+
+function dutyRender() {
+  const box = $('dutybox');
+  if (!D || !D.isNext) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="card"><b>来月の当番を決める</b>' +
+    '<p class="help" style="margin:6px 0">集まった当番希望から、回数が少ない人を選んで自動で決めます。手で決めた分は変わりません。</p>' +
+    '<button class="btn" id="dutybtn">当番を自動で決める</button><div id="dutylist" style="margin-top:10px"></div></div>';
+  $('dutybtn').onclick = () => {
+    if (!confirm('来月の当番を、希望をもとに自動で決めますか？')) return;
+    $('dutybtn').disabled = true; $('dutybtn').textContent = '決めています…';
+    api({ what: 'dutyauto', pass: PASS }).then(d => {
+      toast(d.filled + '件の当番を決めました');
+      dutyListRender(d.list);
+    }).catch(e => toast('エラー：' + (e.message || e))).finally(() => {
+      $('dutybtn').disabled = false; $('dutybtn').textContent = '当番を自動で決める';
+    });
+  };
+}
+function dutyListRender(list) {
+  const el = $('dutylist'); if (!el) return;
+  const rows = (list || []).filter(r => r.needA || r.needN).map(r => {
+    const cell = (need, dec, hope, team) => {
+      if (!need) return '<span style="color:#999">不要</span>';
+      if (dec) return '<b>' + esc(dec) + '</b>';
+      return '<span style="color:#c0392b;font-weight:700">未定</span>' +
+        (hope ? '<div style="font-size:11px;color:#777">希望：' + esc(hope) + '</div>' : '<div style="font-size:11px;color:#c0392b">希望者なし</div>') +
+        '<div style="display:flex;gap:4px;margin-top:4px"><input type="text" placeholder="名前" id="dn_' + r.d + team + '" style="flex:1;padding:7px;font-size:14px">' +
+        '<button class="btn" style="padding:7px 12px;font-size:13px" onclick="dutySet(' + r.d + ',\'' + team + '\')">決める</button></div>';
+    };
+    return '<div style="border-top:1px solid #eee;padding:8px 0;font-size:14px"><b>' + r.d + '日</b>' +
+      '<div style="display:flex;gap:12px"><div style="flex:1">A：' + cell(r.needA, r.decA, r.hopeA, 'A') + '</div>' +
+      '<div style="flex:1">NEXT：' + cell(r.needN, r.decN, r.hopeN, 'N') + '</div></div></div>';
+  }).join('');
+  el.innerHTML = rows || '<p class="help">当番が必要な日がありません。</p>';
+}
+function dutySet(d, team) {
+  const name = document.getElementById('dn_' + d + team).value.trim();
+  if (!name) { toast('名前を入れてください'); return; }
+  api({ what: 'dutysetdecided', pass: PASS, d: d, team: team, name: name }).then(r => {
+    toast(d + '日の当番を決めました'); dutyListRender(r.list);
+  }).catch(e => toast('エラー：' + (e.message || e)));
 }
 
 function pubRender() {
