@@ -11,40 +11,60 @@
 body{margin:0;background:#101010;color:#f4f1e8;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 main{max-width:560px;margin:0 auto;padding:24px 18px 60px}
 h1{color:#ffce1f;font-size:26px;margin:8px 0 4px}
-p.sub{color:#bbb;margin:0 0 22px;font-size:14px;line-height:1.6}
-h2{font-size:15px;color:#ffce1f;margin:26px 0 10px}
-a.btn{display:block;text-decoration:none;background:#1b1b1b;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px;margin-bottom:10px;color:#f4f1e8}
-a.btn b{display:block;font-size:19px;margin-bottom:4px}
-a.btn span{font-size:13px;color:#bbb;line-height:1.5}
-a.btn.main{background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000}
-a.btn.main span{color:#444}
+p.sub{color:#bbb;margin:0 0 16px;font-size:14px;line-height:1.6}
+.note{background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000;border-radius:16px;padding:16px 18px;margin-bottom:8px;font-weight:700;line-height:1.7;font-size:15px}
+h2{font-size:17px;color:#ffce1f;margin:28px 0 10px}
+.card{background:#1b1b1b;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;margin-bottom:10px}
+.card b{display:block;font-size:18px;margin-bottom:4px}
+.card p{margin:0 0 12px;font-size:13px;color:#bbb;line-height:1.6}
+.row{display:flex;gap:8px}
+a.open{flex:1;text-align:center;text-decoration:none;background:linear-gradient(180deg,#fff0a6,#ffce1f 55%,#f2b800);color:#121000;font-weight:900;border-radius:12px;padding:13px;font-size:16px}
+button.copy{background:#262626;color:#f4f1e8;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:13px 16px;font-size:14px;font-weight:700}
+.url{font-size:11px;color:#888;word-break:break-all;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#ffce1f;color:#121000;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:9}
 </style>
 </head>
 <body>
 <main>
 <h1>係用ページ</h1>
-<p class="sub">係の仕事は、全部ここから開けます。このページをホーム画面に追加しておくと便利です。</p>
+<p class="sub">係の仕事は、全部この1ページから開けます。</p>
+<div class="note">引き継ぎのときは、このページ全部ではなく、担当の係のページのURLだけを、その係の人に共有してください。<br>例：当番の係の人には「当番を決める」のURLだけ、配車の係の人には「配車管理」のURLだけ。</div>
 
-<h2>予定まわり</h2>
-<a class="btn main" href="plan.html"><b>予定入力（係用）</b><span>予定の変更、来月の公開、当番を自動で決める、表で見る（コーチに見せる用）</span></a>
-<a class="btn" href="staff.html"><b>スタッフ可否</b><span>コーチ・スタッフが来られる日を入れる（今月／来月）</span></a>
-<a class="btn" href="staffview.html"><b>スタッフ予定（見るだけ）</b><span>日ごとに、どのスタッフが来られるか</span></a>
-<a class="btn" href="attendview.html"><b>出欠一覧</b><span>選手の出欠をまとめて見る</span></a>
+<h2>当番の係</h2>
+<div class="card"><b>当番を決める（係用）</b><p>来月タブで「当番を自動で決める」。未定の日は名前を入れて決めます。予定入力も同じページです。</p><div class="row"><a class="open" href="plan.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/plan.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/plan.html</div></div>
+<div class="card"><b>当番希望（保護者用）</b><p>保護者が来月分の希望を入れるページ。まだの方の名前も出ます。</p><div class="row"><a class="open" href="duty.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/duty.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/duty.html</div></div>
 
-<h2>配車</h2>
-<a class="btn" href="rideplan.html"><b>配車管理（係用）</b><span>対象の日をONにして、自動で組んで、表で見る（スクショ用）</span></a>
-<a class="btn" href="ride.html"><b>配車希望（保護者用）</b><span>保護者が答えるページ。みんなの回答も見えます</span></a>
+<h2>予定表の係</h2>
+<div class="card"><b>予定入力（係用）</b><p>予定の変更、来月の公開、表で見る（コーチに見せる用・画像で保存）。</p><div class="row"><a class="open" href="plan.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/plan.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/plan.html</div></div>
 
-<h2>当番・出席</h2>
-<a class="btn" href="duty.html"><b>当番希望（保護者用）</b><span>来月分の希望。誰がどこに希望したか見えます</span></a>
-<a class="btn" href="check.html"><b>当日出席簿</b><span>当番の日に、来た子から「到着」を押す（パスコードあり）</span></a>
+<h2>スタッフ（コーチ）</h2>
+<div class="card"><b>スタッフ入力</b><p>コーチ・スタッフが、来られる日にAかNEXTかを入れる。コメント任意。</p><div class="row"><a class="open" href="staff.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/staff.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/staff.html</div></div>
+<div class="card"><b>スタッフ結果（見るだけ）</b><p>日ごとに、Aに誰・NEXTに誰が来るか。今月・来月。</p><div class="row"><a class="open" href="staffview.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/staffview.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/staffview.html</div></div>
+
+<h2>配車の係</h2>
+<div class="card"><b>配車管理（係用）</b><p>対象の日をONにして、自動で組んで、表で見る（スクショ用）。</p><div class="row"><a class="open" href="rideplan.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/rideplan.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/rideplan.html</div></div>
+<div class="card"><b>配車希望（保護者用）</b><p>保護者が答えるページ。みんなの回答も見えます。</p><div class="row"><a class="open" href="ride.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/ride.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/ride.html</div></div>
+
+<h2>出欠・出席</h2>
+<div class="card"><b>出欠一覧</b><p>選手の出欠をまとめて見る。</p><div class="row"><a class="open" href="attendview.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/attendview.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/attendview.html</div></div>
+<div class="card"><b>当日出席簿</b><p>当番の日に、来た子から「到着」を押す（パスコードあり）。</p><div class="row"><a class="open" href="check.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/check.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/check.html</div></div>
 
 <h2>その他</h2>
-<a class="btn" href="links.html"><b>URLまとめ（係用）</b><span>誰に・どこで共有するかごとのURL一覧</span></a>
-<a class="btn" href="./"><b>チームサイト（保護者用トップ）</b><span>予定表・出欠連絡など、保護者が見るページ</span></a>
-<a class="btn" href="parents-manual.pdf"><b>保護者用マニュアル</b><span>保護者に配る説明PDF</span></a>
-<a class="btn" href="officer-manual.pdf"><b>係用マニュアル</b><span>係の仕事の説明PDF</span></a>
+<div class="card"><b>URLまとめ（係用）</b><p>誰に・どこで共有するかごとのURL一覧。</p><div class="row"><a class="open" href="links.html">開く</a><button class="copy" data-url="https://kokunishi.github.io/links.html">URLをコピー</button></div><div class="url">https://kokunishi.github.io/links.html</div></div>
+<div class="card"><b>チームサイト（保護者用トップ）</b><p>予定表・出欠連絡など、保護者が見るページ。</p><div class="row"><a class="open" href="./">開く</a><button class="copy" data-url="https://kokunishi.github.io/">URLをコピー</button></div><div class="url">https://kokunishi.github.io/</div></div>
+<div class="card"><b>保護者用マニュアル</b><p>保護者に配る説明PDF。</p><div class="row"><a class="open" href="parents-manual.pdf">開く</a><button class="copy" data-url="https://kokunishi.github.io/parents-manual.pdf">URLをコピー</button></div><div class="url">https://kokunishi.github.io/parents-manual.pdf</div></div>
+<div class="card"><b>係用マニュアル</b><p>係の仕事の説明PDF。</p><div class="row"><a class="open" href="officer-manual.pdf">開く</a><button class="copy" data-url="https://kokunishi.github.io/officer-manual.pdf">URLをコピー</button></div><div class="url">https://kokunishi.github.io/officer-manual.pdf</div></div>
 </main>
+<div class="toast" id="toast">コピーしました</div>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button.copy'); if (!b) return;
+  var url = b.dataset.url;
+  function done() { var t = document.getElementById('toast'); t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () { prompt('このURLをコピーしてください', url); });
+  else prompt('このURLをコピーしてください', url);
+});
+</script>
 <script src="aiop.js?v=2"></script>
 </body>
 </html>
