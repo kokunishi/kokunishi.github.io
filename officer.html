@@ -25,6 +25,12 @@ button.copy{background:#262626;color:#f4f1e8;border:1px solid rgba(255,255,255,.
 </style>
 </head>
 <body>
+<script>
+(function(){try{if(localStorage.getItem('kokunishi_officer_pass')==='1')return;}catch(e){}
+var p=prompt('係用ページです。パスコードを入れてください');
+if(p==='2222'){try{localStorage.setItem('kokunishi_officer_pass','1');}catch(e){}}
+else{document.body.innerHTML='<main><h1>係用ページ</h1><p class="sub">パスコードが違います。開き直して入れ直してください。</p></main>';}})();
+</script>
 <main>
 <h1>係用ページ</h1>
 <p class="sub">係の仕事は、全部この1ページから開けます。</p>
